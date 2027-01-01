@@ -56,19 +56,23 @@ struct ChatListScreen: View {
                 DispatchQueue.main.async { searchFocused = true }
             }
         }
-        .sheet(isPresented: $showAddContact) {
-            AddContactSheet { name in
-                store.addContact(name: name, isGroup: false)
+        .cardDialog(isPresented: $showAddContact) {
+            CardDialogContainer(height: 250, cornerRadius: 20, onDismiss: { showAddContact = false }) {
+                AddContactCard(onSave: { name in
+                    store.addContact(name: name, isGroup: false)
+                }, onDismiss: { showAddContact = false })
             }
         }
-        .sheet(isPresented: $showCreateGroup) {
-            CreateGroupSheet(members: groupCandidateContacts) { name, ids in
-                store.addContact(
-                    name: name,
-                    isGroup: true,
-                    memberCount: ids.count,
-                    memberIds: ids
-                )
+        .cardDialog(isPresented: $showCreateGroup) {
+            CardDialogContainer(height: 480, cornerRadius: 20, onDismiss: { showCreateGroup = false }) {
+                CreateGroupCard(members: groupCandidateContacts, onSave: { name, ids in
+                    store.addContact(
+                        name: name,
+                        isGroup: true,
+                        memberCount: ids.count,
+                        memberIds: ids
+                    )
+                }, onDismiss: { showCreateGroup = false })
             }
         }
         .confirmationDialog("添加", isPresented: $showAddMenu, titleVisibility: .hidden) {
@@ -615,10 +619,10 @@ private struct SearchMessageRowView: View {
 
 // MARK: - 添加联系人 / 创建群聊
 
-private struct AddContactSheet: View {
+private struct AddContactCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
     let onSave: (String) -> Void
+    let onDismiss: () -> Void
 
     @State private var name = ""
     @State private var error = ""
@@ -652,29 +656,27 @@ private struct AddContactSheet: View {
                     .padding(.top, 4)
             }
             Spacer().frame(height: 20)
-            ModalActionsView(confirmText: "确定", onCancel: { dismiss() }) {
+            ModalActionsView(confirmText: "确定", onCancel: { onDismiss() }) {
                 let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
                 if clean.isEmpty {
                     error = "请输入昵称"
                 } else {
                     onSave(clean)
-                    dismiss()
+                    onDismiss()
                 }
             }
             Spacer(minLength: 12)
         }
         .padding(.horizontal, 20)
-        .background(theme.palette.surface.ignoresSafeArea())
-        .presentationDetents([.height(250)])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
-private struct CreateGroupSheet: View {
+private struct CreateGroupCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
     let members: [Contact]
     let onSave: (String, [Int64]) -> Void
+    let onDismiss: () -> Void
 
     @State private var name = ""
     @State private var selected = Set<Int64>()
@@ -732,10 +734,17 @@ private struct CreateGroupSheet: View {
                                 error = ""
                             } label: {
                                 HStack(spacing: 0) {
-                                    Image(systemName: selected.contains(member.id) ? "checkmark.square.fill" : "square")
-                                        .font(.system(size: 20))
-                                        .foregroundStyle(selected.contains(member.id) ? theme.palette.primary : Color(hex: 0xBDBDBD))
-                                        .frame(width: 32, alignment: .leading)
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                            .fill(selected.contains(member.id) ? theme.palette.primary : Color.clear)
+                                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                            .stroke(selected.contains(member.id) ? theme.palette.primary : Color(hex: 0xBDBDBD), lineWidth: 1.5)
+                                        if selected.contains(member.id) {
+                                            Text("✓").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                                        }
+                                    }
+                                    .frame(width: 22, height: 22)
+                                    .frame(width: 32, alignment: .leading)
                                     ContactAvatar(
                                         avatarText: member.avatar,
                                         imagePath: member.avatarImage,
@@ -774,7 +783,7 @@ private struct CreateGroupSheet: View {
                     .padding(.top, 4)
             }
             Spacer().frame(height: 16)
-            ModalActionsView(confirmText: "确定", onCancel: { dismiss() }) {
+            ModalActionsView(confirmText: "确定", onCancel: { onDismiss() }) {
                 let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
                 if clean.isEmpty {
                     error = "请输入昵称"
@@ -782,15 +791,13 @@ private struct CreateGroupSheet: View {
                     error = "请至少选择 2 位成员"
                 } else {
                     onSave(clean, members.filter { selected.contains($0.id) }.map { $0.id })
-                    dismiss()
+                    onDismiss()
                 }
             }
             Spacer(minLength: 12)
         }
         .padding(.horizontal, 20)
-        .background(theme.palette.surface.ignoresSafeArea())
-        .presentationDetents([.height(480)])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 

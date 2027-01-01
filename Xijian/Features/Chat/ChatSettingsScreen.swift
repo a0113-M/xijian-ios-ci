@@ -214,50 +214,57 @@ struct ChatSettingsScreen: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { showSpeedDialog = true }
             }
         }
-        .sheet(isPresented: $showSpeedDialog) {
-            ReplySpeedSheet(minSec: settings.replyMinSec, maxSec: settings.replyMaxSec) { minSec, maxSec in
-                settings.replyMinSec = minSec
-                settings.replyMaxSec = maxSec
-                save()
+        .cardDialog(isPresented: $showSpeedDialog) {
+            CardDialogContainer(height: 350, onDismiss: { showSpeedDialog = false }) {
+                ReplySpeedCard(minSec: settings.replyMinSec, maxSec: settings.replyMaxSec, onSave: { minSec, maxSec in
+                    settings.replyMinSec = minSec
+                    settings.replyMaxSec = maxSec
+                    save()
+                }, onDismiss: { showSpeedDialog = false })
             }
-            .environmentObject(theme)
         }
-        .sheet(isPresented: $showTypingDialog) {
-            TypingTextSheet(initial: settings.typingText) { text in
-                settings.typingText = text
-                save()
+        .cardDialog(isPresented: $showTypingDialog) {
+            CardDialogContainer(height: 200, onDismiss: { showTypingDialog = false }) {
+                TypingTextCard(initial: settings.typingText, onSave: { text in
+                    settings.typingText = text
+                    save()
+                }, onDismiss: { showTypingDialog = false })
             }
-            .environmentObject(theme)
         }
-        .sheet(isPresented: $showGroupMembers) {
-            GroupMembersSheet(
-                members: store.contacts.filter { !$0.isGroup && $0.chatType != "ai" && $0.name != "占卜聊天" },
-                selectedIds: Set(groupMemberIds)
-            ) { ids in
-                groupMemberIds = ids
-                store.updateGroupMembers(groupId: contactId, memberIds: ids)
+        .cardDialog(isPresented: $showGroupMembers) {
+            CardDialogContainer(height: 500, onDismiss: { showGroupMembers = false }) {
+                GroupMembersCard(
+                    members: store.contacts.filter { !$0.isGroup && $0.chatType != "ai" && $0.name != "占卜聊天" },
+                    selectedIds: Set(groupMemberIds),
+                    onSave: { ids in
+                        groupMemberIds = ids
+                        store.updateGroupMembers(groupId: contactId, memberIds: ids)
+                    },
+                    onDismiss: { showGroupMembers = false }
+                )
             }
-            .environmentObject(theme)
         }
-        .sheet(isPresented: $showDivineEntry) {
-            DivineEntrySheet(current: settings.divineEntry) { value in
-                settings.divineEntry = value
-                save()
+        .cardDialog(isPresented: $showDivineEntry) {
+            CardDialogContainer(height: 290, onDismiss: { showDivineEntry = false }) {
+                DivineEntryCard(current: settings.divineEntry, onSelect: { value in
+                    settings.divineEntry = value
+                    save()
+                }, onDismiss: { showDivineEntry = false })
             }
-            .environmentObject(theme)
         }
-        .sheet(isPresented: $showEditContact) {
+        .cardDialog(isPresented: $showEditContact) {
             if let contact {
-                ContactEditSheet(contact: contact) { name, avatar in
-                    store.updateContact(
-                        contactId,
-                        name: name,
-                        avatar: avatar,
-                        isGroup: contact.isGroup,
-                        avatarImage: contact.avatarImage
-                    )
+                CardDialogContainer(height: 300, onDismiss: { showEditContact = false }) {
+                    ContactEditCard(contact: contact, onSave: { name, avatar in
+                        store.updateContact(
+                            contactId,
+                            name: name,
+                            avatar: avatar,
+                            isGroup: contact.isGroup,
+                            avatarImage: contact.avatarImage
+                        )
+                    }, onDismiss: { showEditContact = false })
                 }
-                .environmentObject(theme)
             }
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
@@ -615,17 +622,18 @@ private func divineEntryLabel(_ value: String) -> String {
 
 // MARK: - 回复速度弹窗（RangeTrack + 快速预设）
 
-private struct ReplySpeedSheet: View {
+private struct ReplySpeedCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
 
     let onSave: (Int, Int) -> Void
+    let onDismiss: () -> Void
 
     @State private var range: ClosedRange<Double>
     private let maxValue = 600.0
 
-    init(minSec: Int, maxSec: Int, onSave: @escaping (Int, Int) -> Void) {
+    init(minSec: Int, maxSec: Int, onSave: @escaping (Int, Int) -> Void, onDismiss: @escaping () -> Void) {
         self.onSave = onSave
+        self.onDismiss = onDismiss
         let lower = Double(min(max(minSec, 1), 600))
         let upper = Double(min(max(maxSec, minSec), 600))
         _range = State(initialValue: lower...max(upper, lower + 1))
@@ -666,22 +674,19 @@ private struct ReplySpeedSheet: View {
             }
             Spacer().frame(height: 16)
             HStack(spacing: 10) {
-                SettingsDialogButton(text: "取消", filled: false) { dismiss() }
+                SettingsDialogButton(text: "取消", filled: false) { onDismiss() }
                 SettingsDialogButton(text: "保存", filled: true) {
                     let lower = Int(range.lowerBound.rounded())
                     let upper = Int(range.upperBound.rounded())
                     let minValue = min(max(lower, 1), 600)
                     let maxValue = min(max(upper, minValue), 600)
                     onSave(minValue, maxValue)
-                    dismiss()
+                    onDismiss()
                 }
             }
         }
         .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(theme.palette.surface.ignoresSafeArea())
-        .presentationDetents([.height(380)])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private func speedPreset(_ label: String, _ preset: ClosedRange<Int>) -> some View {
@@ -791,15 +796,16 @@ private struct SettingsDialogButton: View {
 
 // MARK: - 输入中提示弹窗
 
-private struct TypingTextSheet: View {
+private struct TypingTextCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
     let onSave: (String) -> Void
+    let onDismiss: () -> Void
 
     @State private var text: String
 
-    init(initial: String, onSave: @escaping (String) -> Void) {
+    init(initial: String, onSave: @escaping (String) -> Void, onDismiss: @escaping () -> Void) {
         self.onSave = onSave
+        self.onDismiss = onDismiss
         _text = State(initialValue: initial)
     }
 
@@ -823,35 +829,33 @@ private struct TypingTextSheet: View {
                 }
             Spacer().frame(height: 16)
             HStack(spacing: 10) {
-                SettingsDialogButton(text: "取消", filled: false) { dismiss() }
+                SettingsDialogButton(text: "取消", filled: false) { onDismiss() }
                 SettingsDialogButton(text: "保存", filled: true) {
                     let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
                     onSave(clean.isEmpty ? "对方正在输入中" : clean)
-                    dismiss()
+                    onDismiss()
                 }
             }
         }
         .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(theme.palette.surface.ignoresSafeArea())
-        .presentationDetents([.height(230)])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
 // MARK: - 群成员选择
 
-private struct GroupMembersSheet: View {
+private struct GroupMembersCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
     let members: [Contact]
     let onSave: ([Int64]) -> Void
+    let onDismiss: () -> Void
 
     @State private var selected: Set<Int64>
 
-    init(members: [Contact], selectedIds: Set<Int64>, onSave: @escaping ([Int64]) -> Void) {
+    init(members: [Contact], selectedIds: Set<Int64>, onSave: @escaping ([Int64]) -> Void, onDismiss: @escaping () -> Void) {
         self.members = members
         self.onSave = onSave
+        self.onDismiss = onDismiss
         _selected = State(initialValue: selectedIds)
     }
 
@@ -923,28 +927,25 @@ private struct GroupMembersSheet: View {
             }
             Spacer().frame(height: 14)
             HStack(spacing: 10) {
-                SettingsDialogButton(text: "取消", filled: false) { dismiss() }
+                SettingsDialogButton(text: "取消", filled: false) { onDismiss() }
                 SettingsDialogButton(text: "保存", filled: true) {
                     let ids = members.filter { selected.contains($0.id) }.map { $0.id }
                     onSave(ids)
-                    dismiss()
+                    onDismiss()
                 }
             }
         }
         .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(theme.palette.surface.ignoresSafeArea())
-        .presentationDetents([.fraction(0.7)])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
 // MARK: - 占卜入口位置
 
-private struct DivineEntrySheet: View {
+private struct DivineEntryCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
     let onSelect: (String) -> Void
+    let onDismiss: () -> Void
 
     private let options: [(value: String, title: String, subtitle: String)] = [
         ("right", "右侧按钮", "在联系人列表每一行右侧显示占卜按钮"),
@@ -968,7 +969,7 @@ private struct DivineEntrySheet: View {
                     let selected = option.value == currentValue
                     Button {
                         onSelect(option.value)
-                        dismiss()
+                        onDismiss()
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -1000,36 +1001,34 @@ private struct DivineEntrySheet: View {
             Spacer(minLength: 12)
         }
         .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(theme.palette.surface.ignoresSafeArea())
-        .presentationDetents([.height(330)])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
-
 
     private let currentValue: String
 
-    init(current: String, onSelect: @escaping (String) -> Void) {
+    init(current: String, onSelect: @escaping (String) -> Void, onDismiss: @escaping () -> Void) {
         self.currentValue = current
         self.onSelect = onSelect
+        self.onDismiss = onDismiss
     }
 }
 
 // MARK: - 编辑昵称与头像
 
-private struct ContactEditSheet: View {
+private struct ContactEditCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
     let contact: Contact
     let onSave: (String, String) -> Void
+    let onDismiss: () -> Void
 
     @State private var name: String
     @State private var avatar: String
     @State private var error = ""
 
-    init(contact: Contact, onSave: @escaping (String, String) -> Void) {
+    init(contact: Contact, onSave: @escaping (String, String) -> Void, onDismiss: @escaping () -> Void) {
         self.contact = contact
         self.onSave = onSave
+        self.onDismiss = onDismiss
         _name = State(initialValue: contact.name)
         _avatar = State(initialValue: contact.avatar)
     }
@@ -1074,24 +1073,21 @@ private struct ContactEditSheet: View {
             }
             Spacer().frame(height: 16)
             HStack(spacing: 10) {
-                SettingsDialogButton(text: "取消", filled: false) { dismiss() }
+                SettingsDialogButton(text: "取消", filled: false) { onDismiss() }
                 SettingsDialogButton(text: "保存", filled: true) {
                     let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
                     if clean.isEmpty {
                         error = "请输入昵称"
                     } else {
                         onSave(clean, avatar.trimmingCharacters(in: .whitespacesAndNewlines))
-                        dismiss()
+                        onDismiss()
                     }
                 }
             }
             Spacer(minLength: 12)
         }
         .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(theme.palette.surface.ignoresSafeArea())
-        .presentationDetents([.height(310)])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private func fieldLabel(_ text: String) -> some View {

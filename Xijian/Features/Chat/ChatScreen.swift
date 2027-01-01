@@ -195,37 +195,42 @@ struct ChatScreen: View {
             )
             .environmentObject(theme)
         }
-        .sheet(isPresented: $showPatPicker) {
-            PatPickerSheet(members: groupMemberNames, initialTarget: patAvatarTarget) { content, target in
-                store.sendPat(to: contactId, text: content, targetName: target)
+        .cardDialog(isPresented: $showPatPicker) {
+            CardDialogContainer(height: 590, cornerRadius: 20, onDismiss: { showPatPicker = false }) {
+                PatPickerCard(members: groupMemberNames, initialTarget: patAvatarTarget, onSend: { content, target in
+                    store.sendPat(to: contactId, text: content, targetName: target)
+                }, onDismiss: { showPatPicker = false })
             }
-            .environmentObject(theme)
         }
-        .sheet(isPresented: $showStats) {
-            ChatStatsSheet(contact: contact, members: groupMemberContacts, messages: messages)
-                .environmentObject(theme)
+        .cardDialog(isPresented: $showStats) {
+            CardDialogContainer(height: 640, onDismiss: { showStats = false }) {
+                ChatStatsCard(contact: contact, members: groupMemberContacts, messages: messages, onDismiss: { showStats = false })
+            }
         }
-        .sheet(isPresented: $showDecision) {
-            DecisionSheet(
-                members: groupMemberNames,
-                onSend: { text in store.send(to: contactId, text: text) },
-                onSendIncoming: { text, name in
-                    store.receiveCard(contactId: contactId, text: text, senderName: name ?? "")
-                }
-            )
-            .environmentObject(theme)
-        }
-        .sheet(isPresented: $showAsk) {
-            AskQuestionSheet(contact: contact, members: groupMemberNames) { question, seconds, maxCards, targets in
-                store.sendAskQuestion(
-                    to: contactId,
-                    question: question,
-                    replySeconds: seconds,
-                    maxCards: maxCards,
-                    targetMembers: targets
+        .cardDialog(isPresented: $showDecision) {
+            CardDialogContainer(height: 590, onDismiss: { showDecision = false }) {
+                DecisionCard(
+                    members: groupMemberNames,
+                    onSend: { text in store.send(to: contactId, text: text) },
+                    onSendIncoming: { text, name in
+                        store.receiveCard(contactId: contactId, text: text, senderName: name ?? "")
+                    },
+                    onDismiss: { showDecision = false }
                 )
             }
-            .environmentObject(theme)
+        }
+        .cardDialog(isPresented: $showAsk) {
+            CardDialogContainer(height: 640, cornerRadius: 20, onDismiss: { showAsk = false }) {
+                AskDialogCard(contact: contact, members: groupMemberNames, onSend: { question, seconds, maxCards, targets in
+                    store.sendAskQuestion(
+                        to: contactId,
+                        question: question,
+                        replySeconds: seconds,
+                        maxCards: maxCards,
+                        targetMembers: targets
+                    )
+                }, onDismiss: { showAsk = false })
+            }
         }
     }
 

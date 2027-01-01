@@ -74,14 +74,14 @@ struct SelectChip: View {
 
 // MARK: - 拍一拍（PatPickerDialog）
 
-struct PatPickerSheet: View {
+struct PatPickerCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
 
     /// 群聊成员名字（单聊传空数组）
     let members: [String]
     let initialTarget: String?
     let onSend: (String, String?) -> Void
+    let onDismiss: () -> Void
 
     @State private var custom = ""
     @State private var saveCustom = false
@@ -228,7 +228,7 @@ struct PatPickerSheet: View {
 
             Spacer().frame(height: 10)
             Button {
-                dismiss()
+                onDismiss()
             } label: {
                 Text("取消")
                     .font(.system(size: 12.5))
@@ -240,10 +240,7 @@ struct PatPickerSheet: View {
             .buttonStyle(.plain)
         }
         .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.white.ignoresSafeArea())
-        .presentationDetents([.fraction(0.85)])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .onAppear {
             cards = CardStore.shared.patCards()
             if target == nil {
@@ -265,7 +262,7 @@ struct PatPickerSheet: View {
             cards = CardStore.shared.patCards()
         }
         onSend(value, members.isEmpty ? nil : target)
-        dismiss()
+        onDismiss()
     }
 
     private func highlightedText(_ card: String) -> some View {
@@ -320,14 +317,14 @@ struct PatPickerSheet: View {
 
 // MARK: - 聊天统计（ChatStatsDialog）
 
-struct ChatStatsSheet: View {
+struct ChatStatsCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
 
     let contact: Contact
     /// 群成员（单聊传空数组）
     let members: [Contact]
     let messages: [Message]
+    let onDismiss: () -> Void
 
     @State private var rankTab = 0
 
@@ -336,14 +333,13 @@ struct ChatStatsSheet: View {
     var body: some View {
         let stats = Self.compute(messages: messages)
 
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("聊天统计")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(theme.palette.text)
                     Spacer()
-                    Button { dismiss() } label: {
+                    Button { onDismiss() } label: {
                         Text("关闭")
                             .font(.system(size: 12))
                             .foregroundStyle(theme.palette.muted)
@@ -462,12 +458,9 @@ struct ChatStatsSheet: View {
                 Text("第一条：\(messages.first?.time ?? "—")    最后一条：\(messages.last?.time ?? "—")")
                     .font(.system(size: 10.5))
                     .foregroundStyle(theme.palette.muted)
-            }
-            .padding(18)
         }
-        .background(Color.white.ignoresSafeArea())
-        .presentationDetents([.fraction(0.85)])
-        .presentationDragIndicator(.visible)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     struct Computed {
@@ -606,14 +599,14 @@ struct DecisionRecord: Codable, Equatable {
     var time: String
 }
 
-struct DecisionSheet: View {
+struct DecisionCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
 
     /// 群聊成员名字（单聊传空数组）
     let members: [String]
     let onSend: (String) -> Void
     let onSendIncoming: (String, String?) -> Void
+    let onDismiss: () -> Void
 
     @State private var tab = 0
     @State private var question = ""
@@ -629,14 +622,13 @@ struct DecisionSheet: View {
     private let tabs = ["是 / 否", "自定义", "历史"]
 
     var body: some View {
-        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text(members.isEmpty ? "让 TA 帮你决定" : "让谁帮你决定")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(theme.palette.text)
                     Spacer()
-                    Button { dismiss() } label: {
+                    Button { onDismiss() } label: {
                         Text("关闭")
                             .font(.system(size: 12))
                             .foregroundStyle(theme.palette.muted)
@@ -716,8 +708,7 @@ struct DecisionSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 24)
                     } else {
-                        ScrollView {
-                            VStack(spacing: 6) {
+                        VStack(spacing: 6) {
                                 ForEach(Array(history.enumerated()), id: \.offset) { _, item in
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.question)
@@ -731,9 +722,7 @@ struct DecisionSheet: View {
                                     .padding(8)
                                     .background(theme.palette.bg, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                                 }
-                            }
                         }
-                        .frame(maxHeight: 300)
                     }
                 }
 
@@ -787,12 +776,9 @@ struct DecisionSheet: View {
                     .buttonStyle(.plain)
                     .disabled(thinking)
                 }
-            }
-            .padding(16)
         }
-        .background(Color.white.ignoresSafeArea())
-        .presentationDetents([.fraction(0.8)])
-        .presentationDragIndicator(.visible)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .onAppear {
             if !historyLoaded {
                 historyLoaded = true
@@ -898,14 +884,14 @@ func parseAskAnswers(_ raw: String) -> [AskAnswer] {
     }
 }
 
-struct AskQuestionSheet: View {
+struct AskDialogCard: View {
     @EnvironmentObject private var theme: ThemeStore
-    @Environment(\.dismiss) private var dismiss
 
     let contact: Contact
     /// 群成员名字（单聊传空数组）
     let members: [String]
     let onSend: (String, Int, Int, [String]) -> Void
+    let onDismiss: () -> Void
 
     @State private var question = ""
     @State private var duration = 15
@@ -918,7 +904,6 @@ struct AskQuestionSheet: View {
     ]
 
     var body: some View {
-        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("向 \(contact.name) 提问")
                     .font(.system(size: 16, weight: .semibold))
@@ -990,7 +975,7 @@ struct AskQuestionSheet: View {
 
                 Spacer().frame(height: 16)
                 HStack(spacing: 10) {
-                    Button { dismiss() } label: {
+                    Button { onDismiss() } label: {
                         Text("取消")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(theme.palette.muted)
@@ -1007,7 +992,7 @@ struct AskQuestionSheet: View {
                             maxCards,
                             Array(selectedMembers)
                         )
-                        dismiss()
+                        onDismiss()
                     } label: {
                         Text("发出提问")
                             .font(.system(size: 13, weight: .medium))
@@ -1019,12 +1004,9 @@ struct AskQuestionSheet: View {
                     .buttonStyle(.plain)
                     .disabled(!canSend)
                 }
-            }
-            .padding(18)
         }
-        .background(Color.white.ignoresSafeArea())
-        .presentationDetents([.fraction(0.85)])
-        .presentationDragIndicator(.visible)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private var uniqueMembers: [String] {
