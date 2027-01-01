@@ -57,6 +57,8 @@ struct BottomSheetContainer<Content: View>: View {
     let onDismiss: () -> Void
     @ViewBuilder let content: () -> Content
 
+    @State private var contentHeight: CGFloat = 0
+
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(0.42)
@@ -65,17 +67,34 @@ struct BottomSheetContainer<Content: View>: View {
                 .onTapGesture(perform: onDismiss)
             ScrollView {
                 content()
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        GeometryReader { proxy in
+                            Color.clear.preference(key: BottomSheetContentHeightKey.self, value: proxy.size.height)
+                        }
+                    )
             }
             .scrollIndicators(.hidden)
-            .frame(maxHeight: maxHeight)
+            .scrollDisabled(contentHeight <= maxHeight)
+            .frame(height: min(max(contentHeight, 1), maxHeight))
             .frame(maxWidth: .infinity)
             .background(
                 UnevenRoundedRectangle(topLeadingRadius: 20, topTrailingRadius: 20, style: .continuous)
                     .fill(Color.white)
                     .ignoresSafeArea(edges: .bottom)
             )
+            .onPreferenceChange(BottomSheetContentHeightKey.self) { value in
+                contentHeight = value
+            }
         }
         .transition(.opacity)
+    }
+}
+
+private struct BottomSheetContentHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
 
