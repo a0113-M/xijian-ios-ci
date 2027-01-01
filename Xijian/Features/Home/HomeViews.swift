@@ -31,28 +31,6 @@ enum AzikaModules {
     ]
 }
 
-/// 阶段 1 实现：聊天列表（联系人 / 搜索 / 添加联系人 / 创建群聊）。
-struct ChatListHomeView: View {
-    @EnvironmentObject private var theme: ThemeStore
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ModuleHeader(title: "汐笺", subtitle: "聊天 · 阶段 1 移植中")
-            Spacer()
-            VStack(spacing: 8) {
-                Image(systemName: "bubble.left.and.bubble.right")
-                    .font(.system(size: 40))
-                    .foregroundStyle(theme.palette.purpleMuted)
-                Text("聊天列表将在阶段 1 实现")
-                    .font(.system(size: 14))
-                    .foregroundStyle(theme.palette.muted)
-            }
-            Spacer()
-        }
-        .background(theme.palette.bg)
-    }
-}
-
 /// 阶段 2 实现：朋友圈。
 struct MomentsHomeView: View {
     @EnvironmentObject private var theme: ThemeStore

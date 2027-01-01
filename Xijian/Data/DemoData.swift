@@ -1,0 +1,177 @@
+import Foundation
+
+/// CI 截图 / 演示用数据。只在启动参数 `-demo <mode>` 时启用，且不写入磁盘。
+/// 正常启动（没有 -demo 参数）不会加载任何示例内容，保持与 Android 版「首次使用初始数据清空」一致。
+@MainActor
+enum DemoData {
+    struct Seed {
+        var contacts: [Contact]
+        var messages: [Message]
+        var nextContactId: Int64
+        var nextMessageId: Int64
+    }
+
+    static func build() -> Seed {
+        seedCards()
+        seedGroups()
+
+        let now = ChatStore.nowMs()
+        let t1 = now - 3600 * 1000 // 1 小时前
+        let t2 = now - 7200 * 1000
+        let t3 = now - 5400 * 1000
+        let t4 = now - 1200 * 1000
+        var nextMessageId: Int64 = 1
+        var messages: [Message] = []
+
+        func addMessage(
+            contactId: Int64,
+            text: String,
+            fromMe: Bool,
+            sentAt: Int64,
+            quoteText: String? = nil,
+            readStatus: String = "",
+            thought: String = "",
+            mood: String = "",
+            senderName: String = "",
+            sticker: Bool = false
+        ) {
+            messages.append(Message(
+                id: nextMessageId,
+                contactId: contactId,
+                text: text,
+                fromMe: fromMe,
+                time: ChatStore.timeString(ms: sentAt),
+                sentAt: sentAt,
+                quoteText: quoteText,
+                readStatus: readStatus,
+                thought: thought,
+                mood: mood,
+                senderName: senderName,
+                sticker: sticker
+            ))
+            nextMessageId += 1
+        }
+
+        // ===== 小汐（单聊）=====
+        addMessage(contactId: 1, text: "在干嘛呀？", fromMe: false, sentAt: t1)
+        addMessage(contactId: 1, text: "刚忙完，正想找你", fromMe: true, sentAt: t1 + 60_000, readStatus: "已读")
+        addMessage(
+            contactId: 1,
+            text: "刚刚看到一朵很像你的云，拍下来想给你看",
+            fromMe: false,
+            sentAt: t1 + 120_000,
+            thought: "想和你分享今天的每一件小事",
+            mood: "温柔"
+        )
+        addMessage(contactId: 1, text: "今天过得怎么样？", fromMe: true, sentAt: t1 + 240_000, readStatus: "已读")
+        addMessage(
+            contactId: 1,
+            text: "还不错呀，就是有点累",
+            fromMe: false,
+            sentAt: t1 + 300_000,
+            quoteText: QuoteCodec.encode(fromMe: true, sticker: false, sender: "我", text: "今天过得怎么样？"),
+            thought: "有点想让你抱抱我",
+            mood: "撒娇"
+        )
+        addMessage(contactId: 1, text: "pat:我拍了拍小汐", fromMe: false, sentAt: t1 + 420_000)
+        addMessage(
+            contactId: 1,
+            text: "那你早点休息，明天也要元气满满哦",
+            fromMe: false,
+            sentAt: t1 + 480_000,
+            thought: "希望明天也能第一个和你说早安",
+            mood: "期待"
+        )
+
+        // ===== 阿澈（单聊）=====
+        addMessage(
+            contactId: 2,
+            text: "今晚的月亮好圆",
+            fromMe: false,
+            sentAt: t2,
+            thought: "想和你一起看月亮",
+            mood: "温柔"
+        )
+        addMessage(contactId: 2, text: "我这边也是，刚下楼看了一眼", fromMe: true, sentAt: t2 + 90_000, readStatus: "已读")
+        addMessage(contactId: 2, text: "好呀，那下次一起", fromMe: false, sentAt: t2 + 150_000)
+
+        // ===== 周末读书群（群聊）=====
+        addMessage(contactId: 3, text: "sys:群聊创建成功", fromMe: false, sentAt: t3 - 600_000)
+        addMessage(contactId: 3, text: "周末一起去看展吧", fromMe: false, sentAt: t3, thought: "想和大家一起出门走走", mood: "期待", senderName: "小汐")
+        addMessage(contactId: 3, text: "@阿澈 你觉得呢", fromMe: false, sentAt: t3 + 30_000, senderName: "小汐")
+        addMessage(contactId: 3, text: "我可以！", fromMe: false, sentAt: t3 + 90_000, senderName: "阿澈")
+
+        // ===== 林晚（带未读）=====
+        addMessage(contactId: 4, text: "今天辛苦啦", fromMe: true, sentAt: t4 - 300_000, readStatus: "已读")
+        addMessage(contactId: 4, text: "晚安，好梦", fromMe: false, sentAt: t4, thought: "今天也很高兴认识你", mood: "安心")
+
+        func contact(
+            id: Int64,
+            name: String,
+            avatar: String,
+            lastMessage: String,
+            lastAt: Int64,
+            unread: Int = 0,
+            mood: String,
+            status: String = "在线",
+            isGroup: Bool = false
+        ) -> Contact {
+            Contact(
+                id: id,
+                name: name,
+                avatar: avatar,
+                lastMessage: lastMessage,
+                time: ChatStore.timeString(ms: lastAt),
+                unread: unread,
+                mood: mood,
+                status: status,
+                isGroup: isGroup,
+                chatType: "card",
+                avatarImage: "",
+                lastAt: lastAt
+            )
+        }
+
+        let contacts: [Contact] = [
+            contact(id: 1, name: "小汐", avatar: "汐", lastMessage: "那你早点休息，明天也要元气满满哦", lastAt: t1 + 480_000, mood: "开心"),
+            contact(id: 2, name: "阿澈", avatar: "澈", lastMessage: "好呀，那下次一起", lastAt: t2 + 150_000, mood: "平静"),
+            contact(id: 3, name: "周末读书群", avatar: "群", lastMessage: "我可以！", lastAt: t3 + 90_000, mood: "开心", status: "3 人", isGroup: true),
+            contact(id: 4, name: "林晚", avatar: "晚", lastMessage: "晚安，好梦", lastAt: t4, unread: 2, mood: "心动")
+        ]
+
+        return Seed(
+            contacts: contacts,
+            messages: messages,
+            nextContactId: 5,
+            nextMessageId: nextMessageId
+        )
+    }
+
+    private static func seedCards() {
+        func card(_ name: String, _ items: [String]) -> [WordCard] {
+            items.map { WordCard(name: $0) }
+        }
+        let categories: [CardCategory] = [
+            CardCategory(type: "topBar", name: "天气", items: card("天气", ["晴", "多云", "晚风"])),
+            CardCategory(type: "topBar", name: "时间", items: card("时间", ["21:30", "刚刚", "晚上"])),
+            CardCategory(type: "topBar", name: "对方状态", items: card("对方状态", ["在线", "正在听歌", "刚放下手机"])),
+            CardCategory(type: "topBar", name: "空闲状态", items: card("空闲状态", ["在线", "发呆中", "想你中"])),
+            CardCategory(type: "topBar", name: "心情状态", items: card("心情状态", ["开心", "有点想你", "平静"])),
+            CardCategory(type: "general", name: "文字", items: card("文字", [
+                "今天也想你了", "刚刚看到一朵很像你的云", "晚饭吃了吗", "早点休息，别熬夜", "周末一起去看海吧", "我在听你说"
+            ])),
+            CardCategory(type: "general", name: "emoji", items: card("emoji", ["😊", "🌙", "✨", "🫧", "🍃", "💌"])),
+            CardCategory(type: "general", name: "数字", items: []),
+            CardCategory(type: "general", name: "颜文字", items: card("颜文字", ["(｡･ω･｡)ﾉ♡", "(*/ω＼*)", "( ´ ▽ ` )ﾉ"])),
+            CardCategory(type: "general", name: "拍一拍", items: card("拍一拍", ["拍了拍你的头说想你啦", "轻轻抱了抱你", "戳了戳你的脸颊"])),
+            CardCategory(type: "role", name: "小汐", items: card("小汐", [
+                "你今天有没有好好吃饭呀", "我这里下雨了，突然好想你", "晚上想听你讲今天发生的事", "要记得早点睡哦"
+            ]), contact: "小汐")
+        ]
+        CardStore.shared.save(categories)
+    }
+
+    private static func seedGroups() {
+        GroupStore.shared.save(3, memberIds: [1, 2, 4])
+    }
+}

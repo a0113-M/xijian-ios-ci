@@ -1,0 +1,111 @@
+import Foundation
+
+// 移植自 Android 版 data/Models.kt、data/db/Entities.kt、data/CardStore.kt、data/ChatSettingsStore.kt。
+
+struct Contact: Identifiable, Codable, Equatable, Hashable {
+    var id: Int64
+    var name: String
+    var avatar: String
+    var lastMessage: String
+    var time: String
+    var unread: Int = 0
+    var mood: String = "开心"
+    var status: String = "在线"
+    var isGroup: Bool = false
+    var chatType: String = "card"
+    var avatarImage: String = ""
+    var lastAt: Int64 = 0
+}
+
+struct Message: Identifiable, Codable, Equatable {
+    var id: Int64
+    var contactId: Int64
+    var text: String
+    var fromMe: Bool
+    var time: String
+    var sentAt: Int64 = 0
+    var withdrawn: Bool = false
+    var quoteText: String? = nil
+    var readStatus: String = ""
+    var thought: String = ""
+    var mood: String = ""
+    var senderName: String = ""
+    var sticker: Bool = false
+}
+
+struct MessageSearchRow: Identifiable, Equatable {
+    var id: Int64
+    var contactId: Int64
+    var contactName: String
+    var text: String
+    var time: String
+}
+
+struct WordCard: Codable, Equatable {
+    var name: String
+    var useCount: Int = 0
+    var category: String = ""
+    var audio: String = ""
+}
+
+struct CardCategory: Codable, Equatable {
+    var type: String
+    var name: String
+    var items: [WordCard] = []
+    var disabled: Bool = false
+    var contact: String = ""
+    var label: String = ""
+
+    /// 分类归属人（角色字卡 / 语音字卡取 contact，其余取分类名）。
+    var owner: String {
+        if (type == "role" || type == "voice") && !contact.isEmpty { return contact }
+        return name
+    }
+}
+
+struct ChatSettings: Codable, Equatable {
+    var readOnly: Bool = false
+    var proactive: Bool = true
+    var showThought: Bool = true
+    var showMood: Bool = true
+    var interpretBall: Bool = false
+    var callChatToMain: Bool = true
+    var typingText: String = "对方正在输入中"
+    var enterToSend: Bool = false
+    var replyMinSec: Int = 1
+    var replyMaxSec: Int = 60
+    var chatBg: String = ""
+    var chatBgImage: String = ""
+    var divineEntry: String = "none"
+    var pinned: Bool = false
+    var allowMention: Bool = true
+    var allowQuote: Bool = true
+}
+
+struct UserProfile: Codable, Equatable {
+    var name: String = "我"
+    var avatar: String = "我"
+    var avatarImage: String = ""
+}
+
+/// 联系人概率设置（对应 Android 版 SettingsStore.kt 的 ContactProbability），阶段 1 先使用默认值。
+struct ContactProbability: Codable, Equatable {
+    var ignoreProb: Int = 50
+    var textCardProb: Int = 40
+    var messageCardProb: Int = 35
+    var emojiCardProb: Int = 30
+    var voiceCardProb: Int = 10
+    var exclusiveCardProb: Int = 0
+    var stickerDrawProb: Int = 30
+    var pokeProb: Int = 5
+    var thoughtProb: Int = 75
+    var moodProb: Int = 75
+}
+
+struct TopBarState: Codable, Equatable {
+    var weather: String = ""
+    var time: String = ""
+    var status: String = ""
+    var idle: String = ""
+    var mood: String = ""
+}

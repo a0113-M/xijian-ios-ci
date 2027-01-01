@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// 根视图：底部四个主入口（聊天 / 朋友圈 / 发现 / 我的），对应 Android 版标准模式的底部导航。
-/// 模块通过 openModule 以全屏页覆盖打开（后续会换成 NavigationStack 路由表）。
+/// 聊天页通过 openContactId 以全屏覆盖的方式打开（后续模块多了再换成统一路由表）。
 struct RootView: View {
     @EnvironmentObject private var theme: ThemeStore
     @State private var tab: Int = 0
     @State private var openModule: String?
+    @State private var openContactId: Int64?
 
     var body: some View {
         ZStack {
@@ -16,7 +17,9 @@ struct RootView: View {
                 Group {
                     switch tab {
                     case 0:
-                        ChatListHomeView()
+                        ChatListScreen(onOpenChat: { contact in
+                            openContactId = contact.id
+                        })
                     case 1:
                         MomentsHomeView()
                     case 2:
@@ -35,6 +38,21 @@ struct RootView: View {
                     openModule = nil
                 }
                 .zIndex(1)
+            }
+
+            if let contactId = openContactId {
+                ChatScreen(contactId: contactId) {
+                    openContactId = nil
+                }
+                .transition(.move(edge: .trailing))
+                .zIndex(2)
+            }
+        }
+        .onAppear {
+            // 演示 / 截图：`-demo chat` 直接进入与「小汐」的聊天页
+            if AppEnvironment.demoMode == "chat", openContactId == nil {
+                tab = 0
+                openContactId = 1
             }
         }
     }
