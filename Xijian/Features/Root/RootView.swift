@@ -43,9 +43,14 @@ struct RootView: View {
             }
 
             if let contactId = openContactId {
-                ChatScreen(contactId: contactId) {
-                    openContactId = nil
-                }
+                ChatScreen(
+                    contactId: contactId,
+                    onBack: {
+                        openContactId = nil
+                    },
+                    startWithSettings: AppEnvironment.demoMode == "settings",
+                    startWithToolbar: AppEnvironment.demoMode == "toolbar"
+                )
                 .transition(.move(edge: .trailing))
                 .zIndex(2)
             }
@@ -75,13 +80,16 @@ struct RootView: View {
             }
         }
         .onAppear {
-            // 演示 / 截图：`-demo chat` 进入与「小汐」的聊天页；`-demo sidebar` 打开侧边栏
-            if AppEnvironment.demoMode == "chat", openContactId == nil {
+            // 演示 / 截图：chat 进入与小汐的聊天页；sidebar 打开侧边栏；settings / toolbar 进入聊天并打开对应界面
+            switch AppEnvironment.demoMode {
+            case "chat", "settings", "toolbar":
                 tab = 0
-                openContactId = 1
-            } else if AppEnvironment.demoMode == "sidebar" {
+                if openContactId == nil { openContactId = 1 }
+            case "sidebar":
                 tab = 0
                 drawerOpen = true
+            default:
+                break
             }
         }
     }

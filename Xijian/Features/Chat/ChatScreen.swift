@@ -11,16 +11,38 @@ struct ChatScreen: View {
 
     let contactId: Int64
     let onBack: () -> Void
+    var startWithSettings: Bool = false
+    var startWithToolbar: Bool = false
 
     @State private var input = ""
     @State private var quotedMessage: Message?
     @State private var toastText: String?
+    @State private var showSettings = false
+    @State private var toolbarOpen = false
+    @State private var showPatPicker = false
+    @State private var patAvatarTarget: String?
+    @State private var showStats = false
+    @State private var showDecision = false
+    @State private var showAsk = false
     @FocusState private var inputFocused: Bool
 
     private var contact: Contact? { store.contact(contactId) }
     private var messages: [Message] { store.messages(for: contactId) }
     private var settings: ChatSettings { settingsStore.read(contactId) }
     private var isTyping: Bool { store.typingContacts.contains(contactId) }
+
+    private var groupMemberNames: [String] {
+        store.contact(contactId)?.isGroup == true ? store.groupMemberNames(contactId) : []
+    }
+
+    private var groupMemberContacts: [Contact] {
+        guard store.contact(contactId)?.isGroup == true else { return [] }
+        let ids = GroupStore.shared.members(of: contactId)
+        if !ids.isEmpty {
+            return ids.compactMap { id in store.contacts.first { $0.id == id && !$0.isGroup } }
+        }
+        return store.contacts.filter { !$0.isGroup && $0.chatType != "ai" && $0.name != "占卜聊天" }
+    }
 
     var body: some View {
         Group {
@@ -30,7 +52,11 @@ struct ChatScreen: View {
                 EmptyView()
             }
         }
-        .onAppear { store.openChat(contactId) }
+        .onAppear {
+            store.openChat(contactId)
+            if startWithSettings { showSettings = true }
+            if startWithToolbar { toolbarOpen = true }
+        }
         .onDisappear { store.closeChat(contactId) }
     }
 
@@ -40,7 +66,7 @@ struct ChatScreen: View {
                 contact: contact,
                 onBack: onBack,
                 onSearch: { showToast("聊天内搜索将在后续阶段移植") },
-                onSettings: { showToast("聊天设置将在后续阶段移植") }
+                onSettings: { showSettings = true }
             )
 
             ScrollViewReader { proxy in
@@ -73,8 +99,15 @@ struct ChatScreen: View {
                     .padding(.top, 10)
                     .padding(.bottom, 8)
                 }
-                .background(Color(hex: 0xEDEDED).ignoresSafeArea())
+                .background(chatBackground(settings))
                 .scrollDismissesKeyboard(.interactively)
+                .simultaneousGesture(
+                    TapGesture().onEnded {
+                        if toolbarOpen {
+                            withAnimation(.easeOut(duration: 0.18)) { toolbarOpen = false }
+                        }
+                    }
+                )
                 .onAppear {
                     DispatchQueue.main.async {
                         proxy.scrollTo("bottom", anchor: .bottom)
@@ -92,6 +125,7 @@ struct ChatScreen: View {
                 }
                 .onChange(of: inputFocused) { _, focused in
                     if focused {
+                        toolbarOpen = false
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                             withAnimation(.easeOut(duration: 0.2)) {
                                 proxy.scrollTo("bottom", anchor: .bottom)
@@ -111,8 +145,17 @@ struct ChatScreen: View {
                 onDrawCard: {
                     store.drawCard(contactId: contactId)
                 },
-                onPlus: { showToast("底部工具栏将在下一批移植") },
+                onPlus: {
+                    if toolbarOpen {
+                        withAnimation(.easeOut(duration: 0.18)) { toolbarOpen = false }
+                    } else {
+                        inputFocused = false
+                        withAnimation(.easeOut(duration: 0.18)) { toolbarOpen = true }
+                    }
+                },
                 onClearQuote: { quotedMessage = nil },
+                toolbarOpen: toolbarOpen,
+                onToolAction: handleToolAction,
                 inputFocused: $inputFocused
             )
         }
@@ -128,6 +171,83 @@ struct ChatScreen: View {
                     .padding(.bottom, 96)
                     .transition(.opacity)
             }
+        }
+        .fullScreenCover(isPresented: $showSettings) {
+            ChatSettingsScreen(
+                contactId: contactId,
+                onBack: { showSettings = false },
+                onDeleted: {
+                    showSettings = false
+                    onBack()
+                }
+            )
+            .environmentObject(theme)
+        }
+        .sheet(isPresented: $showPatPicker) {
+            PatPickerSheet(members: groupMemberNames, initialTarget: patAvatarTarget) { content, target in
+                store.sendPat(to: contactId, text: content, targetName: target)
+            }
+            .environmentObject(theme)
+        }
+        .sheet(isPresented: $showStats) {
+            ChatStatsSheet(contact: contact, members: groupMemberContacts, messages: messages)
+                .environmentObject(theme)
+        }
+        .sheet(isPresented: $showDecision) {
+            DecisionSheet(
+                members: groupMemberNames,
+                onSend: { text in store.send(to: contactId, text: text) },
+                onSendIncoming: { text, name in
+                    store.receiveCard(contactId: contactId, text: text, senderName: name ?? "")
+                }
+            )
+            .environmentObject(theme)
+        }
+        .sheet(isPresented: $showAsk) {
+            AskQuestionSheet(contact: contact, members: groupMemberNames) { question, seconds, maxCards, targets in
+                store.sendAskQuestion(
+                    to: contactId,
+                    question: question,
+                    replySeconds: seconds,
+                    maxCards: maxCards,
+                    targetMembers: targets
+                )
+            }
+            .environmentObject(theme)
+        }
+    }
+
+    @ViewBuilder
+    private func chatBackground(_ settings: ChatSettings) -> some View {
+        if !settings.chatBgImage.isEmpty, let image = UIImage(contentsOfFile: settings.chatBgImage) {
+            GeometryReader { geo in
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+            }
+            .ignoresSafeArea()
+        } else {
+            (Color(hexString: settings.chatBg) ?? Color(hex: 0xEDEDED)).ignoresSafeArea()
+        }
+    }
+
+    private func handleToolAction(_ label: String) {
+        switch label {
+        case "拍一拍":
+            patAvatarTarget = nil
+            toolbarOpen = false
+            showPatPicker = true
+        case "统计":
+            showStats = true
+        case "决策":
+            showDecision = true
+        case "提问":
+            toolbarOpen = false
+            showAsk = true
+        default:
+            showToast("「\(label)」将在后续阶段移植")
         }
     }
 
@@ -298,6 +418,8 @@ private struct ChatInputBar: View {
     let onDrawCard: () -> Void
     let onPlus: () -> Void
     let onClearQuote: () -> Void
+    let toolbarOpen: Bool
+    let onToolAction: (String) -> Void
     @FocusState.Binding var inputFocused: Bool
 
     var body: some View {
@@ -364,6 +486,11 @@ private struct ChatInputBar: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
+
+            if toolbarOpen {
+                ChatToolbarView(onAction: onToolAction)
+                    .transition(.opacity)
+            }
         }
         .background(Color.white.ignoresSafeArea(edges: .bottom))
     }
@@ -393,6 +520,8 @@ private struct MessageRowView: View {
                     .italic()
                     .foregroundStyle(Color(hex: 0x999999))
                     .frame(maxWidth: .infinity)
+            } else if message.text.hasPrefix("ask|") {
+                askCardView
             } else if message.text.hasPrefix("pat:") {
                 Text(String(message.text.dropFirst(4)))
                     .font(.system(size: 13, weight: .medium))
@@ -420,6 +549,27 @@ private struct MessageRowView: View {
         if message.fromMe { return "你" }
         if !message.senderName.isEmpty { return message.senderName }
         return contact.name.isEmpty ? "对方" : contact.name
+    }
+
+    private var askCardView: some View {
+        let parts = message.text.components(separatedBy: "|")
+        let replySeconds = parts.count > 1 ? (Int(parts[1]) ?? 0) : 0
+        let maxCards = parts.count > 2 ? (Int(parts[2]) ?? 1) : 1
+        let rawQuestion = parts.count > 3 ? parts[3] : ""
+        let rawAnswers = parts.count > 4 ? parts[4...].joined(separator: "|") : ""
+        return AskQuestionCardView(
+            contactName: contact.name,
+            question: rawQuestion.isEmpty ? "想问你一个问题" : rawQuestion,
+            replySeconds: replySeconds,
+            maxCards: cardsLimit(maxCards),
+            answers: parseAskAnswers(rawAnswers),
+            sentAt: message.sentAt
+        )
+        .padding(.vertical, 3)
+    }
+
+    private func cardsLimit(_ value: Int) -> Int {
+        max(value, 1)
     }
 
     private var systemText: String? {

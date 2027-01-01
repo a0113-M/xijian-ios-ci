@@ -148,6 +148,20 @@ final class ChatStore: ObservableObject {
     // MARK: - 发送
 
     func send(to contactId: Int64, text: String, quoteText: String? = nil, sticker: Bool = false) {
+        sendCore(to: contactId, text: text, quoteText: quoteText, sticker: sticker, allowPatBack: false)
+    }
+
+    /// 对应 Android ChatViewModel.sendPat：发送「我拍了拍 TA」，联系人 30% 概率拍回来。
+    func sendPat(to contactId: Int64, text: String, targetName: String? = nil) {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, let contact = contact(contactId) else { return }
+        let cleanedTarget = targetName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let displayTarget = cleanedTarget.isEmpty ? contact.name : cleanedTarget
+        let display = "我" + value.replacingOccurrences(of: "你", with: displayTarget)
+        sendCore(to: contactId, text: "pat:" + display, quoteText: nil, sticker: false, allowPatBack: true)
+    }
+
+    private func sendCore(to contactId: Int64, text: String, quoteText: String?, sticker: Bool, allowPatBack: Bool) {
         let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return }
         let now = Self.nowTime()
@@ -176,8 +190,118 @@ final class ChatStore: ObservableObject {
         persist()
         maybeCreateMessageCard(contactId: contactId, text: value, sticker: sticker)
         Task { [weak self] in
-            await self?.autoReply(contactId: contactId, sentText: value, sentSticker: sticker)
+            await self?.autoReply(
+                contactId: contactId,
+                sentText: allowPatBack ? "" : value,
+                sentSticker: sticker,
+                allowPatBack: allowPatBack
+            )
         }
+    }
+
+    /// 提问消息：先发出「ask|时长|最多字卡数|问题」，到时间后追加字卡回答（对应 Android sendAskQuestion）。
+    /// 返回值是这条提问消息的 id（追加回答时用）。
+    @discardableResult
+    func sendAskQuestion(
+        to contactId: Int64,
+        question: String,
+        replySeconds: Int,
+        maxCards: Int,
+        targetMembers: [String] = []
+    ) -> Int64 {
+        let clean = question
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "|", with: "｜")
+            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+        guard !clean.isEmpty else { return 0 }
+        let unlimited = replySeconds <= 0
+        let delaySec = unlimited ? 0 : min(max(replySeconds, 1), 86400)
+        let waitMs: Int64 = unlimited ? Int64.random(in: 2500...7000) : Int64(delaySec) * 1000
+        let cardLimit = min(max(maxCards, 1), 10)
+        let payload = "ask|\(delaySec)|\(cardLimit)|\(String(clean.prefix(200)))"
+
+        let now = Self.nowTime()
+        let ts = Self.nowMs()
+        let id = nextMessageId
+        nextMessageId += 1
+        messages.append(Message(
+            id: id,
+            contactId: contactId,
+            text: payload,
+            fromMe: true,
+            time: now,
+            sentAt: ts
+        ))
+        updateContact(contactId) { contact in
+            contact.lastMessage = Self.outgoingPreview(payload, sticker: false)
+            contact.time = now
+            contact.unread = 0
+            contact.lastAt = ts
+        }
+        persist()
+
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(waitMs) * 1_000_000)
+            guard let self, let chatContact = self.contact(contactId) else { return }
+            let isGroup = chatContact.isGroup
+            let memberNames = isGroup ? self.groupMemberNames(contactId) : []
+            var responders: [String] = []
+            if isGroup {
+                var seen = Set<String>()
+                let picked = targetMembers
+                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                    .filter { !$0.isEmpty && memberNames.contains($0) }
+                responders = picked.filter { seen.insert($0).inserted }
+                if responders.isEmpty, let one = memberNames.randomElement() {
+                    responders = [one]
+                }
+            } else {
+                responders = [""]
+            }
+            if responders.isEmpty { return }
+            for (index, responder) in responders.enumerated() {
+                if index > 0 {
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                }
+                let senderName = isGroup ? responder : ""
+                let cardOwner = isGroup ? responder : chatContact.name
+                if cardOwner.isEmpty { continue }
+                let reply = CardStore.shared.randomAskReply(contactName: cardOwner, maxCards: cardLimit)
+                if !reply.isEmpty {
+                    let answerer = senderName.isEmpty ? chatContact.name : senderName
+                    self.appendAskAnswer(messageId: id, answerer: answerer, answer: reply)
+                }
+            }
+        }
+        return id
+    }
+
+    /// 给 ask| 提问消息追加一条字卡回答（answers 是 JSON 数组，存在 payload 第五段）。
+    func appendAskAnswer(messageId: Int64, answerer: String, answer: String) {
+        guard let index = messages.firstIndex(where: { $0.id == messageId }) else { return }
+        let raw = messages[index].text
+        guard raw.hasPrefix("ask|") else { return }
+        let parts = raw.components(separatedBy: "|")
+        guard parts.count >= 4 else { return }
+        let base = parts[0...3].joined(separator: "|")
+        var entries: [[String: String]] = []
+        if parts.count >= 5 {
+            let rest = parts[4...].joined(separator: "|")
+            if let data = rest.data(using: .utf8),
+               let existing = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+                entries = existing.map {
+                    ["name": ($0["name"] as? String) ?? "", "text": ($0["text"] as? String) ?? ""]
+                }
+            }
+        }
+        entries.append([
+            "name": answerer.replacingOccurrences(of: "|", with: " ").trimmingCharacters(in: .whitespaces),
+            "text": answer.replacingOccurrences(of: "|", with: " ").trimmingCharacters(in: .whitespaces)
+        ])
+        let jsonData = try? JSONSerialization.data(withJSONObject: entries, options: [])
+        let json = jsonData.flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
+        messages[index].text = base + "|" + json
+        persist()
     }
 
     static func outgoingPreview(_ value: String, sticker: Bool) -> String {
