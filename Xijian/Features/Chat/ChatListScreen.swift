@@ -57,14 +57,14 @@ struct ChatListScreen: View {
             }
         }
         .cardDialog(isPresented: $showAddContact) {
-            CardDialogContainer(height: 250, cornerRadius: 20, onDismiss: { showAddContact = false }) {
+            CardDialogContainer(cornerRadius: 20, onDismiss: { showAddContact = false }) {
                 AddContactCard(onSave: { name in
                     store.addContact(name: name, isGroup: false)
                 }, onDismiss: { showAddContact = false })
             }
         }
         .cardDialog(isPresented: $showCreateGroup) {
-            CardDialogContainer(height: 480, cornerRadius: 20, onDismiss: { showCreateGroup = false }) {
+            CardDialogContainer(cornerRadius: 20, onDismiss: { showCreateGroup = false }) {
                 CreateGroupCard(members: groupCandidateContacts, onSave: { name, ids in
                     store.addContact(
                         name: name,

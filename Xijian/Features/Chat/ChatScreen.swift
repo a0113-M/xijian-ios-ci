@@ -196,19 +196,19 @@ struct ChatScreen: View {
             .environmentObject(theme)
         }
         .cardDialog(isPresented: $showPatPicker) {
-            CardDialogContainer(height: 590, cornerRadius: 20, onDismiss: { showPatPicker = false }) {
+            CardDialogContainer(cornerRadius: 20, onDismiss: { showPatPicker = false }) {
                 PatPickerCard(members: groupMemberNames, initialTarget: patAvatarTarget, onSend: { content, target in
                     store.sendPat(to: contactId, text: content, targetName: target)
                 }, onDismiss: { showPatPicker = false })
             }
         }
         .cardDialog(isPresented: $showStats) {
-            CardDialogContainer(height: 640, onDismiss: { showStats = false }) {
+            CardDialogContainer(onDismiss: { showStats = false }) {
                 ChatStatsCard(contact: contact, members: groupMemberContacts, messages: messages, onDismiss: { showStats = false })
             }
         }
         .cardDialog(isPresented: $showDecision) {
-            CardDialogContainer(height: 590, onDismiss: { showDecision = false }) {
+            CardDialogContainer(onDismiss: { showDecision = false }) {
                 DecisionCard(
                     members: groupMemberNames,
                     onSend: { text in store.send(to: contactId, text: text) },
@@ -220,7 +220,7 @@ struct ChatScreen: View {
             }
         }
         .cardDialog(isPresented: $showAsk) {
-            CardDialogContainer(height: 640, cornerRadius: 20, onDismiss: { showAsk = false }) {
+            CardDialogContainer(cornerRadius: 20, onDismiss: { showAsk = false }) {
                 AskDialogCard(contact: contact, members: groupMemberNames, onSend: { question, seconds, maxCards, targets in
                     store.sendAskQuestion(
                         to: contactId,

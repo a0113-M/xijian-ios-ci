@@ -215,7 +215,7 @@ struct ChatSettingsScreen: View {
             }
         }
         .cardDialog(isPresented: $showSpeedDialog) {
-            CardDialogContainer(height: 350, onDismiss: { showSpeedDialog = false }) {
+            CardDialogContainer(onDismiss: { showSpeedDialog = false }) {
                 ReplySpeedCard(minSec: settings.replyMinSec, maxSec: settings.replyMaxSec, onSave: { minSec, maxSec in
                     settings.replyMinSec = minSec
                     settings.replyMaxSec = maxSec
@@ -224,7 +224,7 @@ struct ChatSettingsScreen: View {
             }
         }
         .cardDialog(isPresented: $showTypingDialog) {
-            CardDialogContainer(height: 200, onDismiss: { showTypingDialog = false }) {
+            CardDialogContainer(onDismiss: { showTypingDialog = false }) {
                 TypingTextCard(initial: settings.typingText, onSave: { text in
                     settings.typingText = text
                     save()
@@ -232,7 +232,7 @@ struct ChatSettingsScreen: View {
             }
         }
         .cardDialog(isPresented: $showGroupMembers) {
-            CardDialogContainer(height: 500, onDismiss: { showGroupMembers = false }) {
+            CardDialogContainer(onDismiss: { showGroupMembers = false }) {
                 GroupMembersCard(
                     members: store.contacts.filter { !$0.isGroup && $0.chatType != "ai" && $0.name != "占卜聊天" },
                     selectedIds: Set(groupMemberIds),
@@ -245,7 +245,7 @@ struct ChatSettingsScreen: View {
             }
         }
         .cardDialog(isPresented: $showDivineEntry) {
-            CardDialogContainer(height: 290, onDismiss: { showDivineEntry = false }) {
+            CardDialogContainer(onDismiss: { showDivineEntry = false }) {
                 DivineEntryCard(current: settings.divineEntry, onSelect: { value in
                     settings.divineEntry = value
                     save()
@@ -254,7 +254,7 @@ struct ChatSettingsScreen: View {
         }
         .cardDialog(isPresented: $showEditContact) {
             if let contact {
-                CardDialogContainer(height: 300, onDismiss: { showEditContact = false }) {
+                CardDialogContainer(onDismiss: { showEditContact = false }) {
                     ContactEditCard(contact: contact, onSave: { name, avatar in
                         store.updateContact(
                             contactId,
