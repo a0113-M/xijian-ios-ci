@@ -104,6 +104,10 @@ struct RootView: View {
                 tab = 0
                 openContactId = nil
                 openModule = AppEnvironment.demoMode == "persona" ? "日记" : "信件"
+            case "todo", "todo-editor", "todo-reminder":
+                tab = 0
+                openContactId = nil
+                openModule = "待办"
             default:
                 break
             }
@@ -123,6 +127,8 @@ struct ModuleHostView: View {
             DiaryScreen(onBack: onClose)
         case "信件":
             LetterScreen(onBack: onClose)
+        case "待办":
+            TodoScreen(contacts: ChatStore.shared.contacts, onBack: onClose)
         default:
             ModulePlaceholderView(title: title, close: onClose)
         }

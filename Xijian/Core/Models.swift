@@ -118,6 +118,34 @@ struct TopBarState: Codable, Equatable {
 
 // MARK: - 朋友圈（对应 Android data/Models.kt 的 Moment / MomentComment）
 
+// MARK: - 待办（对应 Android data/TodoStore.kt）
+
+struct TodoItem: Identifiable, Codable, Equatable {
+    var id: Int64
+    var text: String
+    var notes: String = ""
+    var priority: Int = 0
+    var contactName: String = ""
+    var dateText: String = ""
+    var timeText: String = ""
+    var deadlineAt: Int64 = 0
+    var done: Bool = false
+    var createdAt: Int64 = 0
+    var completedAt: Int64 = 0
+    var completeNote: String = ""
+    var failReason: String = ""
+
+    var hasDeadline: Bool { deadlineAt > 0 }
+
+    func isOverdue(now: Int64 = ChatStore.nowMs()) -> Bool {
+        !done && deadlineAt > 0 && now > deadlineAt
+    }
+
+    var completedOnTime: Bool {
+        done && (deadlineAt <= 0 || completedAt <= 0 || completedAt <= deadlineAt)
+    }
+}
+
 // MARK: - 信件（对应 Android data/LetterStore.kt）
 
 struct LetterWord: Codable, Equatable, Hashable {

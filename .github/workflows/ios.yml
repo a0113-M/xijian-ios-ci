@@ -99,8 +99,14 @@ jobs:
           shoot screenshot-20-letter-compose.png -demo letter-compose
           # 信件统计
           shoot screenshot-21-letter-stats.png -demo letter-stats
+          # 待办列表
+          shoot screenshot-22-todo.png -demo todo
+          # 待办：添加 / 编辑弹窗
+          shoot screenshot-23-todo-editor.png -demo todo-editor
+          # 待办：提醒字卡
+          shoot screenshot-24-todo-reminder.png -demo todo-reminder
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-22-home-after-demo.png
+          shoot screenshot-25-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 

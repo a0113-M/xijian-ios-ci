@@ -545,3 +545,55 @@ extension DemoData {
         return formatter.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
     }
 }
+// MARK: - 待办演示数据（仅 -demo 时使用）
+
+extension DemoData {
+    static func buildTodos() -> [TodoItem] {
+        let now = ChatStore.nowMs()
+        return [
+            TodoItem(
+                id: now - 1 * 3600 * 1000,
+                text: "把《被讨厌的勇气》读完",
+                notes: "读到第三章就好",
+                priority: 2,
+                contactName: "小汐",
+                deadlineAt: now + 2 * 3600 * 1000,
+                done: false,
+                createdAt: now - 1 * 3600 * 1000
+            ),
+            TodoItem(
+                id: now - 2 * 3600 * 1000,
+                text: "给阳台的绿植浇水",
+                notes: "",
+                priority: 1,
+                contactName: "",
+                deadlineAt: 0,
+                done: false,
+                createdAt: now - 2 * 3600 * 1000
+            ),
+            TodoItem(
+                id: now - 4 * 3600 * 1000,
+                text: "寄出给朋友的生日贺卡",
+                notes: "记得贴上邮票",
+                priority: 3,
+                contactName: "林晚",
+                deadlineAt: now - 1 * 3600 * 1000,
+                done: false,
+                createdAt: now - 4 * 3600 * 1000,
+                failReason: "那天加班到很晚，回家就忘了"
+            ),
+            TodoItem(
+                id: now - 6 * 3600 * 1000,
+                text: "整理这周的照片",
+                notes: "",
+                priority: 0,
+                contactName: "",
+                deadlineAt: now - 5 * 3600 * 1000,
+                done: true,
+                createdAt: now - 6 * 3600 * 1000,
+                completedAt: now - 5 * 3600 * 1000 - 600_000,
+                completeNote: "整理完心情很好"
+            )
+        ]
+    }
+}
