@@ -108,6 +108,10 @@ struct RootView: View {
                 tab = 0
                 openContactId = nil
                 openModule = "待办"
+            case "activity", "activity-library":
+                tab = 0
+                openContactId = nil
+                openModule = "活动"
             default:
                 break
             }
@@ -129,6 +133,8 @@ struct ModuleHostView: View {
             LetterScreen(onBack: onClose)
         case "待办":
             TodoScreen(contacts: ChatStore.shared.contacts, onBack: onClose)
+        case "活动":
+            ActivityScreen(onBack: onClose)
         default:
             ModulePlaceholderView(title: title, close: onClose)
         }

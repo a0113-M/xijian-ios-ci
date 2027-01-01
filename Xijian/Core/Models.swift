@@ -118,6 +118,36 @@ struct TopBarState: Codable, Equatable {
 
 // MARK: - 朋友圈（对应 Android data/Models.kt 的 Moment / MomentComment）
 
+// MARK: - 活动（对应 Android data/ActivityStore.kt）
+
+struct ActivityCard: Codable, Equatable, Hashable {
+    var main: String
+    var cat: String = "rest"
+    var period: String = "any"
+    var subs: [String] = []
+}
+
+struct ActivityEntry: Codable, Equatable, Hashable {
+    var t: Int
+    var name: String
+    var desc: String = ""
+    var cat: String = "rest"
+    var real: Bool = false
+    var endT: Int = 0
+}
+
+struct ActivityStat: Equatable {
+    var name: String
+    var cat: String
+    var count: Int
+}
+
+struct ActivityStats: Equatable {
+    var list: [ActivityStat]
+    var total: Int
+    var days: Int
+}
+
 // MARK: - 待办（对应 Android data/TodoStore.kt）
 
 struct TodoItem: Identifiable, Codable, Equatable {

@@ -105,8 +105,12 @@ jobs:
           shoot screenshot-23-todo-editor.png -demo todo-editor
           # 待办：提醒字卡
           shoot screenshot-24-todo-reminder.png -demo todo-reminder
+          # 活动
+          shoot screenshot-25-activity.png -demo activity
+          # 活动字卡库
+          shoot screenshot-26-activity-library.png -demo activity-library
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-25-home-after-demo.png
+          shoot screenshot-27-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 
