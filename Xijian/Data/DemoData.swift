@@ -733,4 +733,65 @@ extension DemoData {
         ]
         return ShopSeed(goods: goods, cart: cart, gifts: gifts)
     }
+
+    // MARK: - 占卜演示记录（仅 -demo 时使用）
+
+    static func buildDivine() -> [DivineRecord] {
+        let now = ChatStore.nowMs()
+        var records: [DivineRecord] = []
+
+        // 1) 塔罗 · 时间流（带 AI 解读 / 自己解读 / 追问）
+        let time3 = DivineData.spreadsFor("tarot").first { $0.id == "time3" } ?? DivineData.tarotSpreads[0]
+        let draws1 = ["恋人(逆)", "星星(正)", "太阳(正)"].compactMap { divineParseCardString($0) }
+        let q1 = "接下来我们的关系会怎么发展？"
+        let t1 = "小汐"
+        let summary1 = divineBuildSummary(mode: "tarot", spread: time3, target: t1, draw: draws1)
+        let text1 = divineBuildResultText(mode: "tarot", spread: time3, target: t1, question: q1, draw: draws1)
+        var r1 = divineBuildRecord(mode: "tarot", spread: time3, target: t1, question: q1, draw: draws1, text: text1, summary: summary1)
+        r1.t = now - 2 * 3600 * 1000
+        r1.interp = "【直接回答】你们的关系正在从一点犹豫走向更明亮、更坦诚的阶段，接下来会比现在更亲近。\n【逐张牌面】过去位是恋人逆位：之前彼此都有一些没说出口的犹豫，沟通里带着一点试探；现在位是星星正位：代表希望与被治愈，你们正在重新建立信任，很多小事都在慢慢变好；未来位是太阳正位：能量明亮，关系会进入轻松、愉快的阶段。\n【具体解读】从恋人逆位走到星星、再到太阳，是一条由犹疑走向坦然的线。你可以放心一点，把想说的话说清楚，对方接得住。"
+        r1.selfInterp = "我觉得我们正在慢慢靠近，先保持真诚，不必着急。"
+        r1.asks = [
+            DivineAsk(
+                t: now - 3600 * 1000,
+                q: "那我现在应该主动一点吗？",
+                mode: "追问",
+                text: "可以，先从一句轻松的问候开始，不用一次把所有话都说完。",
+                isSelf: false,
+                textHistory: ["可以，先从一句轻松的问候开始，不用一次把所有话都说完。"],
+                cards: ["圣杯二(正)"]
+            ),
+            DivineAsk(
+                t: now - 40 * 60 * 1000,
+                q: "如果我主动约 TA 周末见面呢？",
+                mode: "追问",
+                text: "我觉得可以先问问对方周末有没有空，选一个轻松的地方见面。",
+                isSelf: true,
+                textHistory: ["我觉得可以先问问对方周末有没有空，选一个轻松的地方见面。"]
+            )
+        ]
+        records.append(r1)
+
+        // 2) 塔罗 · 1 张
+        let c1 = DivineData.spreadsFor("tarot").first { $0.id == "c1" } ?? DivineData.tarotSpreads[0]
+        let draws3 = ["女祭司(正)"].compactMap { divineParseCardString($0) }
+        let summary3 = divineBuildSummary(mode: "tarot", spread: c1, target: "阿澈", draw: draws3)
+        let text3 = divineBuildResultText(mode: "tarot", spread: c1, target: "阿澈", question: "", draw: draws3)
+        var r3 = divineBuildRecord(mode: "tarot", spread: c1, target: "阿澈", question: "", draw: draws3, text: text3, summary: summary3)
+        r3.t = now - 5 * 3600 * 1000
+        records.append(r3)
+
+        // 3) 雷诺曼 · 5 张线（昨天）
+        let l5 = DivineData.spreadsFor("leno").first { $0.id == "l5" } ?? DivineData.lenormandSpreads[2]
+        let draws2 = ["骑手", "云", "钥匙", "山", "信"].compactMap { divineParseCardString($0) }
+        let q2 = "最近工作上有什么值得注意的？"
+        let summary2 = divineBuildSummary(mode: "leno", spread: l5, target: "", draw: draws2)
+        let text2 = divineBuildResultText(mode: "leno", spread: l5, target: "", question: q2, draw: draws2)
+        var r2 = divineBuildRecord(mode: "leno", spread: l5, target: "", question: q2, draw: draws2, text: text2, summary: summary2)
+        r2.t = now - 26 * 3600 * 1000
+        r2.selfInterp = "先把消息确认清楚，再决定要不要开始新的尝试。"
+        records.append(r2)
+
+        return records
+    }
 }

@@ -359,3 +359,76 @@ struct ShopGift: Identifiable, Codable, Equatable {
     var pack: String = ""
     var ts: Int64 = 0
 }
+
+// MARK: - 占卜（对应 Android data/DivineStore.kt / DivineDeckStore.kt）
+
+struct DivineCard: Codable, Equatable, Hashable {
+    var n: String
+    var name: String
+    var up: String
+    var rev: String
+    var upT: String
+    var revT: String
+    var image: String? = nil
+    var tarot: Bool = true
+}
+
+struct DivineCell: Hashable {
+    var row: Int
+    var col: Int
+}
+
+struct DivineSpread: Identifiable, Equatable {
+    var id: String
+    var name: String
+    var count: Int
+    var positions: [String] = []
+    var cols: Int = 3
+    var cells: [DivineCell] = []
+    var crossing: Set<Int> = []
+}
+
+struct DivineDrawCard: Equatable, Hashable {
+    var card: DivineCard
+    var reversed: Bool = false
+    var kind: String = ""
+}
+
+struct DivineAsk: Codable, Equatable, Identifiable {
+    var t: Int64
+    var q: String = ""
+    var mode: String = ""
+    var sup: String = ""
+    var text: String = ""
+    var isSelf: Bool = false
+    var note: String = ""
+    var textHistory: [String] = []
+    var cards: [String] = []
+    var id: Int64 { t }
+
+    enum CodingKeys: String, CodingKey {
+        case t, q, mode, sup, text, note, textHistory, cards
+        case isSelf = "self"
+    }
+}
+
+struct DivineRecord: Codable, Equatable, Identifiable {
+    var t: Int64
+    var mode: String = "塔罗"
+    var spread: String = ""
+    var positions: [String] = []
+    var question: String = ""
+    var target: String = ""
+    var cards: [String] = []
+    var text: String = ""
+    var interp: String = ""
+    var selfInterp: String = ""
+    var asks: [DivineAsk] = []
+    var interpHistory: [String] = []
+    var id: Int64 { t }
+}
+
+struct DivineDeckInfo: Codable, Equatable, Identifiable {
+    var id: String
+    var name: String
+}

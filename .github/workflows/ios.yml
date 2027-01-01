@@ -125,8 +125,28 @@ jobs:
           shoot screenshot-33-ledger-shop-gift.png -demo ledger-shop-gift
           # 商店：送礼记录
           shoot screenshot-34-ledger-shop-gifts.png -demo ledger-shop-gifts
+          # 占卜首页
+          shoot screenshot-36-divine.png -demo divine
+          # 占卜：抽牌页
+          shoot screenshot-37-divine-draw.png -demo divine-draw
+          # 占卜：洗牌 / 摊牌
+          shoot screenshot-38-divine-shuffle.png -demo divine-shuffle
+          # 占卜：抽牌结果
+          shoot screenshot-39-divine-result.png -demo divine-result
+          # 占卜：每日运势
+          shoot screenshot-40-divine-daily.png -demo divine-daily
+          # 占卜：历史记录
+          shoot screenshot-41-divine-history.png -demo divine-history
+          # 占卜：记录详情
+          shoot screenshot-42-divine-detail.png -demo divine-detail
+          # 占卜：记录追问
+          shoot screenshot-43-divine-followup.png -demo divine-followup
+          # 占卜：自定义牌面
+          shoot screenshot-44-divine-deck.png -demo divine-deck
+          # 占卜：课程与书籍
+          shoot screenshot-45-divine-course.png -demo divine-course
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-35-home-after-demo.png
+          shoot screenshot-46-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 

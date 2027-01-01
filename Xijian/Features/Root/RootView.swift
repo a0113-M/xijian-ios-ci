@@ -118,6 +118,11 @@ struct RootView: View {
                 tab = 0
                 openContactId = nil
                 openModule = "记账"
+            case "divine", "divine-draw", "divine-shuffle", "divine-result", "divine-daily",
+                 "divine-history", "divine-detail", "divine-followup", "divine-deck", "divine-course":
+                tab = 0
+                openContactId = nil
+                openModule = "占卜"
             default:
                 break
             }
@@ -143,6 +148,8 @@ struct ModuleHostView: View {
             ActivityScreen(onBack: onClose)
         case "记账":
             LedgerScreen(contacts: ChatStore.shared.contacts, onBack: onClose)
+        case "占卜":
+            DivinationScreen(contacts: ChatStore.shared.contacts, onBack: onClose)
         default:
             ModulePlaceholderView(title: title, close: onClose)
         }
