@@ -90,6 +90,8 @@ struct UserProfile: Codable, Equatable {
 
 /// 联系人概率设置（对应 Android 版 SettingsStore.kt 的 ContactProbability），阶段 1 先使用默认值。
 struct ContactProbability: Codable, Equatable {
+    var letterInterval: Int = 30
+    var letterProb: Int = 5
     var momentInterval: Int = 30
     var momentProb: Int = 5
     var replyMomentProb: Int = 5
@@ -115,6 +117,37 @@ struct TopBarState: Codable, Equatable {
 }
 
 // MARK: - 朋友圈（对应 Android data/Models.kt 的 Moment / MomentComment）
+
+// MARK: - 信件（对应 Android data/LetterStore.kt）
+
+struct LetterWord: Codable, Equatable, Hashable {
+    var name: String
+    var category: String = "文字"
+}
+
+struct LetterAnnotation: Codable, Equatable {
+    var paragraph: Int = -1
+    var text: String
+    var timestamp: Int64 = 0
+    var wordIndex: Int = -1
+    var wordStart: Int = -1
+    var wordEnd: Int = -1
+    var wordIndices: [Int] = []
+}
+
+struct Letter: Identifiable, Codable, Equatable {
+    var id: Int64
+    var from: String
+    var content: String
+    var timestamp: Int64
+    var read: Bool = false
+    var favorite: Bool = false
+    var pinned: Bool = false
+    var outgoing: Bool = false
+    var replies: [String] = []
+    var annotations: [LetterAnnotation] = []
+    var words: [LetterWord] = []
+}
 
 // MARK: - 人物档案（对应 Android data/PersonaStore.kt）
 

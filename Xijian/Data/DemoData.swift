@@ -444,3 +444,104 @@ extension DemoData {
         ]
     }
 }
+// MARK: - 信件演示数据（仅 -demo 时使用）
+
+extension DemoData {
+    static func buildLetters() -> [Letter] {
+        let now = ChatStore.nowMs()
+
+        func word(_ name: String, _ category: String = "文字") -> LetterWord {
+            LetterWord(name: name, category: category)
+        }
+        let xiaoxiWords: [LetterWord] = [
+            word("今天"), word("路过"), word("海边"), word("的时候"), word("突然"),
+            word("想起"), word("你"), word("说"), word("想"), word("一起"),
+            word("看海"), word("🌊", "emoji"), word("晚安")
+        ]
+
+        let letter1 = Letter(
+            id: now - 3 * 3600 * 1000,
+            from: "小汐",
+            content: "",
+            timestamp: now - 3 * 3600 * 1000,
+            read: true,
+            favorite: true,
+            pinned: true,
+            outgoing: false,
+            replies: [
+                "亲爱的 我，\n\n好呀 周末 一起 去 看海 吧\n\n小汐\n\(Self.letterTimeText(now - 2 * 3600 * 1000))"
+            ],
+            annotations: [
+                LetterAnnotation(
+                    paragraph: -1,
+                    text: "下次想和你一起去这里",
+                    timestamp: now - 150 * 60 * 1000,
+                    wordIndex: 2,
+                    wordStart: 2,
+                    wordEnd: 2,
+                    wordIndices: [2]
+                ),
+                LetterAnnotation(
+                    paragraph: -1,
+                    text: "这句话我记了很久",
+                    timestamp: now - 140 * 60 * 1000,
+                    wordIndex: 9,
+                    wordStart: 6,
+                    wordEnd: 8,
+                    wordIndices: [6, 7, 8]
+                )
+            ],
+            words: xiaoxiWords
+        )
+
+        let letter2 = Letter(
+            id: now - 26 * 3600 * 1000,
+            from: "阿澈",
+            content: "今晚的月亮很圆，\n\n下楼的时候突然想到，如果你也在就好了。\n\n最近睡得好吗？记得早点休息。",
+            timestamp: now - 26 * 3600 * 1000,
+            read: false,
+            favorite: false,
+            pinned: false,
+            outgoing: false,
+            annotations: [
+                LetterAnnotation(paragraph: 2, text: "好想也看看那天的月亮", timestamp: now - 20 * 3600 * 1000)
+            ]
+        )
+
+        let letter3 = Letter(
+            id: now - 5 * 3600 * 1000,
+            from: "小汐",
+            content: "",
+            timestamp: now - 5 * 3600 * 1000,
+            read: true,
+            favorite: false,
+            pinned: false,
+            outgoing: true,
+            replies: [
+                "亲爱的 我，\n\n今天 也 想 你 呀\n\n小汐\n\(Self.letterTimeText(now - 4 * 3600 * 1000))"
+            ],
+            words: [word("今天也很想你")]
+        )
+
+        let letter4 = Letter(
+            id: now - 30 * 60 * 1000,
+            from: "林晚",
+            content: "",
+            timestamp: now - 30 * 60 * 1000,
+            read: true,
+            favorite: false,
+            pinned: false,
+            outgoing: true,
+            words: [word("晚安"), word("好梦")]
+        )
+
+        return [letter1, letter2, letter3, letter4]
+    }
+
+    private static func letterTimeText(_ ms: Int64) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy/M/d HH:mm"
+        return formatter.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
+    }
+}

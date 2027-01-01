@@ -96,10 +96,14 @@ struct RootView: View {
             case "moments", "moments-editor":
                 tab = 1
                 openContactId = nil
-            case "diary", "diary-editor", "diary-detail", "diary-favorites", "persona":
+            case "diary", "diary-editor", "diary-detail", "diary-favorites":
                 tab = 0
                 openContactId = nil
                 openModule = "日记"
+            case "persona", "letter", "letter-detail", "letter-compose", "letter-stats":
+                tab = 0
+                openContactId = nil
+                openModule = AppEnvironment.demoMode == "persona" ? "日记" : "信件"
             default:
                 break
             }
@@ -117,6 +121,8 @@ struct ModuleHostView: View {
         switch title {
         case "日记":
             DiaryScreen(onBack: onClose)
+        case "信件":
+            LetterScreen(onBack: onClose)
         default:
             ModulePlaceholderView(title: title, close: onClose)
         }

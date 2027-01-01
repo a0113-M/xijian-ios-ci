@@ -324,4 +324,57 @@ final class CardStore {
         }
         save(categories)
     }
+
+    // MARK: - 信件字卡（对应 Android sampleLetterWords / randomLetterWords / randomReplyWords）
+
+    /// 联系人自动写信：随机抽 1-100 张字卡。
+    func randomLetterWords(contactName: String? = nil) -> [LetterWord] {
+        let count = 1 + Int.random(in: 0..<100)
+        return sampleLetterWords(count: count, contactName: contactName)
+    }
+
+    /// 联系人回信：随机抽 1-100 张字卡。
+    func randomReplyWords(contactName: String? = nil) -> [LetterWord] {
+        let count = 1 + Int.random(in: 0..<100)
+        return sampleLetterWords(count: count, contactName: contactName)
+    }
+
+    private func sampleLetterWords(count: Int, contactName: String? = nil) -> [LetterWord] {
+        let categories = load()
+        var candidates: [LetterWord] = []
+        for category in categories {
+            if category.disabled { continue }
+            if category.type == "general" && category.name != "拍一拍" {
+                for item in category.items where item.audio.isEmpty && !item.name.isEmpty {
+                    candidates.append(LetterWord(name: item.name, category: cardCategoryDisplayName(category)))
+                }
+            } else if category.type == "role", let contactName, !contactName.isEmpty,
+                      category.owner == contactName {
+                for item in category.items where item.audio.isEmpty && !item.name.isEmpty {
+                    candidates.append(LetterWord(name: item.name, category: cardCategoryDisplayName(category)))
+                }
+            }
+        }
+        if candidates.isEmpty { return [] }
+        return (0..<count).map { _ in candidates.randomElement()! }
+    }
+}
+
+/// 字卡分类显示名（移植自 Android CardStore.kt 的 cardCategoryDisplayName）。
+func cardCategoryDisplayName(_ category: CardCategory) -> String {
+    if category.type == "role" || category.type == "voice" {
+        let owner = category.owner
+        if !category.label.isEmpty { return "\(owner).\(category.label)" }
+        if category.name == owner { return owner }
+        let suffix: String
+        if category.name.hasPrefix("\(owner)#") {
+            suffix = String(category.name.dropFirst(owner.count + 1))
+        } else if category.name.hasPrefix("\(owner).") {
+            suffix = String(category.name.dropFirst(owner.count + 1))
+        } else {
+            suffix = ""
+        }
+        return suffix.isEmpty ? owner : "\(owner).\(suffix)"
+    }
+    return category.name
 }
