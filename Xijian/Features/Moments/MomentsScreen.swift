@@ -10,6 +10,8 @@ struct MomentsScreen: View {
     @ObservedObject private var store = MomentStore.shared
     @ObservedObject private var chat = ChatStore.shared
     @ObservedObject private var profileStore = UserProfileStore.shared
+    /// 全屏覆盖层（编辑面板 / 大图 / 联系人朋友圈页等）打开时，让根视图暂时收起底部「聊天 / 朋友圈」标签栏
+    @Binding var tabBarHidden: Bool
 
     @State private var loaded = false
     @State private var showCompose = false
@@ -38,12 +40,25 @@ struct MomentsScreen: View {
         return name.isEmpty ? "我" : name
     }
 
+    private var hasFullscreenOverlay: Bool {
+        showCompose || editingId != nil || showCoverPicker || viewingImage != nil ||
+            contactAuthor != nil || deletingId != nil || clearAuthor != nil
+    }
+
     var body: some View {
         ZStack {
+            // 封面视觉层：全出血铺到状态栏下方（图片或渐变 + 点阵）
+            GeometryReader { proxy in
+                VStack(spacing: 0) {
+                    MomentsCoverVisual(coverPath: store.coverBg)
+                        .frame(height: 180 + proxy.safeAreaInsets.top)
+                    Spacer(minLength: 0)
+                }
+                .ignoresSafeArea()
+            }
             VStack(spacing: 0) {
                 MomentsCoverHeader(
                     profile: profileStore.profile,
-                    coverPath: store.coverBg,
                     onCoverClick: { showCoverPicker = true },
                     onProfileClick: { showToast("个人资料编辑将在阶段 4 移植") }
                 )
@@ -247,6 +262,12 @@ struct MomentsScreen: View {
             }
         }
         .background(theme.palette.bg.ignoresSafeArea())
+        .onChange(of: hasFullscreenOverlay) { _, hidden in
+            tabBarHidden = hidden
+        }
+        .onDisappear {
+            tabBarHidden = false
+        }
         .task {
             if !loaded {
                 loaded = true
@@ -378,34 +399,30 @@ struct MomentsScreen: View {
     }
 }
 
-// MARK: - 封面头部
+// MARK: - 封面视觉与头部
 
-private struct MomentsCoverHeader: View {
+/// 封面视觉：自定义封面图或主题渐变 + 白色点阵（全出血，铺到状态栏下方）。
+private struct MomentsCoverVisual: View {
     @EnvironmentObject private var theme: ThemeStore
-    let profile: UserProfile
     let coverPath: String
-    let onCoverClick: () -> Void
-    let onProfileClick: () -> Void
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Group {
-                if !coverPath.isEmpty, let image = ImageFiles.load(coverPath) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    LinearGradient(
-                        colors: [theme.palette.light, theme.palette.primary, theme.palette.deep],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                }
+        ZStack {
+            if !coverPath.isEmpty, let image = ImageFiles.load(coverPath) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                LinearGradient(
+                    colors: [theme.palette.light, theme.palette.primary, theme.palette.deep],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 180)
-            .clipped()
-
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .overlay(
             Canvas { context, size in
                 let color = Color.white.opacity(0.09)
                 let step: CGFloat = 54
@@ -419,7 +436,20 @@ private struct MomentsCoverHeader: View {
                     y += step
                 }
             }
-            .frame(height: 180)
+            .allowsHitTesting(false)
+        )
+    }
+}
+
+private struct MomentsCoverHeader: View {
+    @EnvironmentObject private var theme: ThemeStore
+    let profile: UserProfile
+    let onCoverClick: () -> Void
+    let onProfileClick: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Color.clear
 
             Button(action: onProfileClick) {
                 ContactAvatar(
@@ -444,7 +474,6 @@ private struct MomentsCoverHeader: View {
         .frame(height: 180)
         .contentShape(Rectangle())
         .onTapGesture(perform: onCoverClick)
-        .background(theme.palette.bg.ignoresSafeArea(edges: .top))
     }
 }
 

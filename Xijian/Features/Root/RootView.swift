@@ -8,6 +8,7 @@ struct RootView: View {
     @State private var openModule: String?
     @State private var openContactId: Int64?
     @State private var drawerOpen = false
+    @State private var hideTabBar = false
 
     var body: some View {
         ZStack {
@@ -27,12 +28,14 @@ struct RootView: View {
                             }
                         )
                     default:
-                        MomentsScreen()
+                        MomentsScreen(tabBarHidden: $hideTabBar)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                AzikaStandardBottomBar(selected: $tab)
+                if !hideTabBar {
+                    AzikaStandardBottomBar(selected: $tab)
+                }
             }
 
             if let module = openModule {
