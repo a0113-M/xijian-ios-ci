@@ -617,15 +617,13 @@ extension DemoData {
         let cal = Calendar.current
         let now = Date()
 
-        func thisMonth(_ offset: Int, _ hour: Int, _ minute: Int) -> (String, Int64) {
-            let todayDay = cal.component(.day, from: now)
-            let day = max(1, todayDay - offset)
-            var comps = cal.dateComponents([.year, .month], from: now)
-            comps.day = day
+        func daysAgo(_ offset: Int, _ hour: Int, _ minute: Int) -> (String, Int64) {
+            let base = cal.date(byAdding: .day, value: -offset, to: now) ?? now
+            var comps = cal.dateComponents([.year, .month, .day], from: base)
             comps.hour = hour
             comps.minute = minute
             comps.second = 0
-            let d = cal.date(from: comps) ?? now
+            let d = cal.date(from: comps) ?? base
             let c = cal.dateComponents([.year, .month, .day], from: d)
             let date = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
             return (date, Int64(d.timeIntervalSince1970 * 1000))
@@ -666,21 +664,24 @@ extension DemoData {
                 bookId: bookId
             ))
         }
-        add("expense", 32.5, "餐饮", "午饭 · 番茄牛腩饭", thisMonth(0, 12, 20), "bk_demo_0")
-        add("expense", 6.0, "交通", "地铁通勤", thisMonth(0, 8, 40), "bk_demo_1")
-        add("expense", 18.0, "餐饮", "下午茶奶茶", thisMonth(0, 15, 10), "bk_demo_0")
-        add("expense", 199.0, "购物", "连衣裙定金", thisMonth(1, 20, 5), "bk_demo_1")
-        add("expense", 45.8, "日用", "洗衣液和纸巾", thisMonth(1, 19, 30), "bk_demo_1")
-        add("expense", 68.0, "餐饮", "和朋友吃火锅", thisMonth(1, 18, 45), "bk_demo_0")
-        add("expense", 88.0, "娱乐", "电影票 · 周末场", thisMonth(2, 20, 30), "bk_demo_0")
-        add("expense", 200.0, "红包", "给妈妈发红包", thisMonth(2, 10, 0), "bk_demo_0")
-        add("expense", 26.0, "餐饮", "早餐豆浆油条", thisMonth(3, 8, 15), "bk_demo_0")
-        add("income", 8500.0, "工资", "本月工资", thisMonth(3, 10, 0), "bk_demo_2")
-        add("expense", 1500.0, "居住", "房租", thisMonth(4, 9, 0), "bk_demo_2")
-        add("expense", 35.0, "医疗", "感冒药", thisMonth(4, 21, 0), "bk_demo_1")
-        add("income", 500.0, "奖金", "项目奖金", thisMonth(5, 11, 0), "bk_demo_2")
-        add("expense", 128.0, "餐饮", "周末聚餐", thisMonth(5, 19, 0), "bk_demo_0")
-        add("expense", 79.0, "日用", "洗发水", thisMonth(6, 22, 0), "bk_demo_1")
+        add("expense", 6.0, "交通", "地铁通勤", daysAgo(0, 8, 40), "bk_demo_1")
+        add("expense", 18.0, "娱乐", "视频会员续费", daysAgo(0, 9, 0), "bk_demo_0")
+        add("expense", 12.5, "日用", "便利店", daysAgo(0, 11, 30), "bk_demo_1")
+        add("expense", 32.5, "餐饮", "午饭 · 番茄牛腩饭", daysAgo(0, 12, 20), "bk_demo_0")
+        add("expense", 18.0, "餐饮", "下午茶奶茶", daysAgo(0, 15, 10), "bk_demo_0")
+        add("income", 88.0, "红包", "朋友还的红包", daysAgo(0, 16, 0), "bk_demo_0")
+        add("expense", 199.0, "购物", "连衣裙定金", daysAgo(1, 20, 5), "bk_demo_1")
+        add("expense", 45.8, "日用", "洗衣液和纸巾", daysAgo(1, 19, 30), "bk_demo_1")
+        add("expense", 68.0, "餐饮", "和朋友吃火锅", daysAgo(1, 18, 45), "bk_demo_0")
+        add("expense", 88.0, "娱乐", "电影票 · 周末场", daysAgo(2, 20, 30), "bk_demo_0")
+        add("expense", 200.0, "红包", "给妈妈发红包", daysAgo(2, 10, 0), "bk_demo_0")
+        add("expense", 26.0, "餐饮", "早餐豆浆油条", daysAgo(3, 8, 15), "bk_demo_0")
+        add("income", 8500.0, "工资", "本月工资", daysAgo(3, 10, 0), "bk_demo_2")
+        add("expense", 1500.0, "居住", "房租", daysAgo(4, 9, 0), "bk_demo_2")
+        add("expense", 35.0, "医疗", "感冒药", daysAgo(4, 21, 0), "bk_demo_1")
+        add("income", 500.0, "奖金", "项目奖金", daysAgo(5, 11, 0), "bk_demo_2")
+        add("expense", 128.0, "餐饮", "周末聚餐", daysAgo(5, 19, 0), "bk_demo_0")
+        add("expense", 79.0, "日用", "洗发水", daysAgo(6, 22, 0), "bk_demo_1")
         add("expense", 120.0, "餐饮", "", monthsAgo(1, 8, 12, 0), "bk_demo_0")
         add("expense", 320.0, "购物", "", monthsAgo(1, 12, 16, 0), "bk_demo_1")
         add("expense", 45.0, "交通", "", monthsAgo(1, 15, 8, 0), "bk_demo_1")

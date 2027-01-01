@@ -536,7 +536,7 @@ private struct LedgerMainPage: View {
                     .background(theme.palette.surface, in: Circle())
             }
             .buttonStyle(.plain)
-            Text("\(viewYear)年\(viewMonth)月")
+            Text(verbatim: "\(viewYear)年\(viewMonth)月")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Color(hex: 0x333333))
                 .frame(minWidth: 100)
@@ -2716,7 +2716,7 @@ private struct LedgerCalendarCard: View {
                         .background(theme.palette.bg, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                Text("\(year)年\(month)月")
+                Text(verbatim: "\(year)年\(month)月")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Color(hex: 0x333333))
                     .frame(maxWidth: .infinity)
