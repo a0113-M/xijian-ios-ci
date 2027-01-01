@@ -79,8 +79,12 @@ jobs:
           shoot screenshot-10-ask.png -demo ask
           # 回复速度弹窗
           shoot screenshot-11-reply-speed.png -demo speed
+          # 朋友圈（演示数据，仅内存）
+          shoot screenshot-12-moments.png -demo moments
+          # 发朋友圈编辑面板
+          shoot screenshot-13-moments-editor.png -demo moments-editor
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-12-home-after-demo.png
+          shoot screenshot-14-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 

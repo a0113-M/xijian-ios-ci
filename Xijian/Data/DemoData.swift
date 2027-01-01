@@ -1,3 +1,4 @@
+import UIKit
 import Foundation
 
 /// CI 截图 / 演示用数据。只在启动参数 `-demo <mode>` 时启用，且不写入磁盘。
@@ -173,5 +174,138 @@ enum DemoData {
 
     private static func seedGroups() {
         GroupStore.shared.save(3, memberIds: [1, 2, 4])
+    }
+}
+
+// MARK: - 朋友圈演示数据（仅 -demo 时使用，图片生成到临时目录，不写入用户数据目录）
+
+extension DemoData {
+    static func buildMoments() -> [Moment] {
+        let now = ChatStore.nowMs()
+        let cloud = makeDemoImage(
+            colors: [UIColor(red: 0.60, green: 0.78, blue: 0.96, alpha: 1), UIColor(red: 0.92, green: 0.96, blue: 1.00, alpha: 1)],
+            emoji: "☁️",
+            name: "cloud"
+        )
+        let sun = makeDemoImage(
+            colors: [UIColor(red: 1.00, green: 0.86, blue: 0.66, alpha: 1), UIColor(red: 1.00, green: 0.95, blue: 0.86, alpha: 1)],
+            emoji: "🌤️",
+            name: "sun"
+        )
+        let sea = makeDemoImage(
+            colors: [UIColor(red: 0.55, green: 0.82, blue: 0.90, alpha: 1), UIColor(red: 0.88, green: 0.97, blue: 1.00, alpha: 1)],
+            emoji: "🌊",
+            name: "sea"
+        )
+        let moon = makeDemoImage(
+            colors: [UIColor(red: 0.40, green: 0.44, blue: 0.72, alpha: 1), UIColor(red: 0.86, green: 0.84, blue: 0.96, alpha: 1)],
+            emoji: "🌙",
+            name: "moon"
+        )
+        let flower = makeDemoImage(
+            colors: [UIColor(red: 0.98, green: 0.80, blue: 0.88, alpha: 1), UIColor(red: 1.00, green: 0.94, blue: 0.97, alpha: 1)],
+            emoji: "🌸",
+            name: "flower"
+        )
+
+        return [
+            Moment(
+                id: now - 25 * 60 * 1000,
+                name: "小汐",
+                text: "刚刚看到一朵很像你的云，拍下来想给你看",
+                time: "25分钟前",
+                avatar: "汐",
+                likes: 2,
+                likedByMe: false,
+                comments: [
+                    MomentComment(author: "阿澈", text: "好漂亮！", createdAt: now - 20 * 60 * 1000),
+                    MomentComment(author: "林晚", text: "下次一起去拍", replyTo: "阿澈", createdAt: now - 15 * 60 * 1000)
+                ],
+                images: [cloud, sun, sea],
+                createdAt: now - 25 * 60 * 1000,
+                isContactPost: true,
+                likeNames: ["阿澈", "林晚"]
+            ),
+            Moment(
+                id: now - 2 * 3600 * 1000,
+                name: "我",
+                text: "今天把汐笺的 iOS 版搭起来了，慢慢来。",
+                time: "2小时前",
+                avatar: "我",
+                likes: 3,
+                likedByMe: true,
+                comments: [
+                    MomentComment(author: "小汐", text: "好厉害，今天也要早点休息呀", createdAt: now - 3600 * 1000)
+                ],
+                images: [flower],
+                createdAt: now - 2 * 3600 * 1000,
+                isContactPost: false,
+                likeNames: ["小汐", "阿澈", "林晚"]
+            ),
+            Moment(
+                id: now - 5 * 3600 * 1000,
+                name: "阿澈",
+                text: "今晚的月亮好圆",
+                time: "5小时前",
+                avatar: "澈",
+                likes: 1,
+                likedByMe: false,
+                comments: [
+                    MomentComment(author: "我", text: "我这边也是", createdAt: now - 4 * 3600 * 1000)
+                ],
+                images: [moon],
+                createdAt: now - 5 * 3600 * 1000,
+                isContactPost: true,
+                likeNames: ["我"]
+            ),
+            Moment(
+                id: now - 26 * 3600 * 1000,
+                name: "小汐",
+                text: "周末想去看展，有人一起吗",
+                time: "1天前",
+                avatar: "汐",
+                likes: 2,
+                likedByMe: false,
+                comments: [],
+                images: [],
+                createdAt: now - 26 * 3600 * 1000,
+                isContactPost: true,
+                likeNames: ["我", "阿澈"]
+            )
+        ]
+    }
+
+    private static func makeDemoImage(colors: [UIColor], emoji: String, name: String) -> String {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("xijian-demo", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent("\(name).jpg")
+        let size = CGSize(width: 480, height: 480)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { ctx in
+            let cg = ctx.cgContext
+            if let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                colors: colors.map { $0.cgColor } as CFArray,
+                locations: [0, 1]
+            ) {
+                cg.drawLinearGradient(
+                    gradient,
+                    start: .zero,
+                    end: CGPoint(x: size.width, y: size.height),
+                    options: []
+                )
+            }
+            let text = emoji as NSString
+            let attrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 200)]
+            let textSize = text.size(withAttributes: attrs)
+            text.draw(
+                at: CGPoint(x: (size.width - textSize.width) / 2, y: (size.height - textSize.height) / 2),
+                withAttributes: attrs
+            )
+        }
+        if let data = image.jpegData(compressionQuality: 0.86) {
+            try? data.write(to: url, options: .atomic)
+        }
+        return url.path
     }
 }

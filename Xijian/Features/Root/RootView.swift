@@ -27,7 +27,7 @@ struct RootView: View {
                             }
                         )
                     default:
-                        MomentsHomeView()
+                        MomentsScreen()
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -92,6 +92,9 @@ struct RootView: View {
             case "sidebar":
                 tab = 0
                 drawerOpen = true
+            case "moments", "moments-editor":
+                tab = 1
+                openContactId = nil
             default:
                 break
             }

@@ -90,6 +90,10 @@ struct UserProfile: Codable, Equatable {
 
 /// 联系人概率设置（对应 Android 版 SettingsStore.kt 的 ContactProbability），阶段 1 先使用默认值。
 struct ContactProbability: Codable, Equatable {
+    var momentInterval: Int = 30
+    var momentProb: Int = 5
+    var replyMomentProb: Int = 5
+    var likeMomentProb: Int = 10
     var ignoreProb: Int = 50
     var textCardProb: Int = 40
     var messageCardProb: Int = 35
@@ -108,4 +112,33 @@ struct TopBarState: Codable, Equatable {
     var status: String = ""
     var idle: String = ""
     var mood: String = ""
+}
+
+// MARK: - 朋友圈（对应 Android data/Models.kt 的 Moment / MomentComment）
+
+struct MomentComment: Codable, Equatable, Hashable {
+    var author: String
+    var text: String
+    var replyTo: String = ""
+    var createdAt: Int64 = 0
+}
+
+struct Moment: Identifiable, Codable, Equatable {
+    var id: Int64
+    var name: String
+    var text: String
+    var time: String
+    var avatar: String
+    var likes: Int = 0
+    var likedByMe: Bool = false
+    var lines: [String] = []
+    var comments: [MomentComment] = []
+    var images: [String] = []
+    var avatarImage: String = ""
+    var createdAt: Int64 = 0
+    var isContactPost: Bool = false
+    var chatCard: Bool = false
+    var likeNames: [String] = []
+    var isDiary: Bool = false
+    var diaryId: Int64 = 0
 }
