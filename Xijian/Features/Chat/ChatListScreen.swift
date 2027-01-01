@@ -9,6 +9,7 @@ struct ChatListScreen: View {
     @ObservedObject private var profileStore = UserProfileStore.shared
 
     let onOpenChat: (Contact) -> Void
+    var onAvatarClick: () -> Void = {}
 
     @State private var showAddMenu = false
     @State private var searchMode = false
@@ -139,14 +140,17 @@ struct ChatListScreen: View {
     private var topBar: some View {
         HStack(spacing: 0) {
             if !searchMode {
-                ContactAvatar(
-                    avatarText: profileStore.profile.avatar,
-                    imagePath: profileStore.profile.avatarImage,
-                    size: 38,
-                    corner: 19,
-                    backgroundColor: theme.palette.primary,
-                    fontSize: 15
-                )
+                Button(action: onAvatarClick) {
+                    ContactAvatar(
+                        avatarText: profileStore.profile.avatar,
+                        imagePath: profileStore.profile.avatarImage,
+                        size: 38,
+                        corner: 19,
+                        backgroundColor: theme.palette.primary,
+                        fontSize: 15
+                    )
+                }
+                .buttonStyle(.plain)
                 Spacer().frame(width: 10)
             }
             searchField

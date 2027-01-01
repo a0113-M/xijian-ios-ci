@@ -10,6 +10,7 @@ struct ContactAvatar: View {
     var size: CGFloat = 36
     var corner: CGFloat = 11
     var backgroundColor: Color = Color(hex: 0x7BA8D4)
+    var textColor: Color = .white
     var fontSize: CGFloat = 14
 
     var body: some View {
@@ -21,7 +22,7 @@ struct ContactAvatar: View {
             } else {
                 Text(displayText)
                     .font(.system(size: fontSize, weight: .medium))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(textColor)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(backgroundColor)
             }

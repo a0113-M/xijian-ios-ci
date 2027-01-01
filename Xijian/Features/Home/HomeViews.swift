@@ -23,11 +23,12 @@ enum AzikaModules {
         ModuleEntry(title: "秘密", icon: "lock")
     ]
 
+    /// 顺序与 Android 侧边栏 sidebarEntries 末尾四个一致：装扮 / 数据 / 会员 / 设置
     static let settings: [ModuleEntry] = [
-        ModuleEntry(title: "设置", icon: "gearshape"),
         ModuleEntry(title: "装扮", icon: "paintpalette"),
         ModuleEntry(title: "数据", icon: "externaldrive"),
-        ModuleEntry(title: "会员", icon: "crown")
+        ModuleEntry(title: "会员", icon: "crown"),
+        ModuleEntry(title: "设置", icon: "gearshape")
     ]
 }
 

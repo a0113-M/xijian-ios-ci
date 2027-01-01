@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// 根视图：底部四个主入口（聊天 / 朋友圈 / 发现 / 我的），对应 Android 版标准模式的底部导航。
-/// 聊天页通过 openContactId 以全屏覆盖的方式打开（后续模块多了再换成统一路由表）。
+/// 根视图：对应 Android 版「标准模式」——底部两个纯文字标签（聊天 / 朋友圈），
+/// 左上角头像打开侧边栏（16 个模块入口）。聊天页全屏覆盖打开。
 struct RootView: View {
     @EnvironmentObject private var theme: ThemeStore
     @State private var tab: Int = 0
     @State private var openModule: String?
     @State private var openContactId: Int64?
+    @State private var drawerOpen = false
 
     var body: some View {
         ZStack {
@@ -17,20 +18,21 @@ struct RootView: View {
                 Group {
                     switch tab {
                     case 0:
-                        ChatListScreen(onOpenChat: { contact in
-                            openContactId = contact.id
-                        })
-                    case 1:
-                        MomentsHomeView()
-                    case 2:
-                        DiscoverHomeView(onOpen: { openModule = $0 })
+                        ChatListScreen(
+                            onOpenChat: { contact in
+                                openContactId = contact.id
+                            },
+                            onAvatarClick: {
+                                withAnimation(.easeOut(duration: 0.22)) { drawerOpen = true }
+                            }
+                        )
                     default:
-                        MeHomeView(onOpen: { openModule = $0 })
+                        MomentsHomeView()
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                AzikaTabBar(selected: $tab)
+                AzikaStandardBottomBar(selected: $tab)
             }
 
             if let module = openModule {
@@ -47,56 +49,73 @@ struct RootView: View {
                 .transition(.move(edge: .trailing))
                 .zIndex(2)
             }
+
+            if drawerOpen {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Color.black.opacity(0.35)
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                withAnimation(.easeOut(duration: 0.22)) { drawerOpen = false }
+                            }
+                        SidebarView(
+                            onProfileClick: {
+                                // 个人信息编辑在阶段 4 的「我的」页面里移植
+                            },
+                            onOpenModule: { title in
+                                drawerOpen = false
+                                openModule = title
+                            }
+                        )
+                        .frame(width: geo.size.width * 0.6)
+                        .transition(.move(edge: .leading))
+                    }
+                }
+                .zIndex(3)
+            }
         }
         .onAppear {
-            // 演示 / 截图：`-demo chat` 直接进入与「小汐」的聊天页
+            // 演示 / 截图：`-demo chat` 进入与「小汐」的聊天页；`-demo sidebar` 打开侧边栏
             if AppEnvironment.demoMode == "chat", openContactId == nil {
                 tab = 0
                 openContactId = 1
+            } else if AppEnvironment.demoMode == "sidebar" {
+                tab = 0
+                drawerOpen = true
             }
         }
     }
 }
 
-struct AzikaTabBar: View {
+/// 标准模式底部栏（移植自 BottomTextTab）：白底 + 顶部分隔线，纯文字「聊天 / 朋友圈」。
+struct AzikaStandardBottomBar: View {
     @EnvironmentObject private var theme: ThemeStore
     @Binding var selected: Int
 
-    private let items: [(title: String, icon: String)] = [
-        ("聊天", "bubble.left.and.bubble.right"),
-        ("朋友圈", "photo.on.rectangle.angled"),
-        ("发现", "square.grid.2x2"),
-        ("我的", "person")
-    ]
+    private let labels = ["聊天", "朋友圈"]
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(items.indices, id: \.self) { index in
-                Button {
-                    selected = index
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: items[index].icon)
-                            .font(.system(size: 20, weight: selected == index ? .semibold : .regular))
-                        Text(items[index].title)
-                            .font(.system(size: 11, weight: selected == index ? .semibold : .regular))
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(theme.palette.line)
+                .frame(height: 0.5)
+            HStack(spacing: 0) {
+                ForEach(labels.indices, id: \.self) { index in
+                    Button {
+                        selected = index
+                    } label: {
+                        Text(labels[index])
+                            .font(.system(size: 14, weight: selected == index ? .semibold : .regular))
+                            .foregroundStyle(selected == index ? theme.palette.primary : theme.palette.muted)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
                     }
-                    .foregroundStyle(selected == index ? theme.palette.primary : theme.palette.muted)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 8)
-                    .padding(.bottom, 4)
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .frame(height: 56)
         }
-        .background {
-            theme.palette.surface
-                .overlay(alignment: .top) {
-                    theme.palette.line.frame(height: 0.5)
-                }
-                .ignoresSafeArea(edges: .bottom)
-        }
+        .background(theme.palette.surface.ignoresSafeArea(edges: .bottom))
     }
 }
 
