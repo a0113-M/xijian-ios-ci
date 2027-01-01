@@ -96,7 +96,7 @@ struct RootView: View {
             case "moments", "moments-editor":
                 tab = 1
                 openContactId = nil
-            case "diary", "diary-editor", "diary-detail", "diary-favorites":
+            case "diary", "diary-editor", "diary-detail", "diary-favorites", "persona":
                 tab = 0
                 openContactId = nil
                 openModule = "日记"

@@ -89,8 +89,10 @@ jobs:
           shoot screenshot-15-diary-editor.png -demo diary-editor
           # 日记详情（评论）
           shoot screenshot-16-diary-detail.png -demo diary-detail
+          # 人物档案
+          shoot screenshot-17-persona.png -demo persona
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-17-home-after-demo.png
+          shoot screenshot-18-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 

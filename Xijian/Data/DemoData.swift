@@ -396,3 +396,51 @@ extension DemoData {
         return (entries, ["生活", "心情", "读书"])
     }
 }
+// MARK: - 人物档案演示数据（仅 -demo 时使用）
+
+extension DemoData {
+    static func buildPersonas() -> [Persona] {
+        let now = ChatStore.nowMs()
+        let idPhoto = makeDemoImage(
+            colors: [UIColor(red: 0.72, green: 0.84, blue: 0.96, alpha: 1), UIColor(red: 0.95, green: 0.97, blue: 1.00, alpha: 1)],
+            emoji: "🌙",
+            name: "persona-xiaoxi"
+        )
+        return [
+            Persona(
+                id: 1001,
+                name: "小汐",
+                fields: [
+                    "who.nickname": "小汐",
+                    "who.birthday": "10月16日",
+                    "who.age": "十九岁左右",
+                    "who.identity": "学生",
+                    "who.personality": "温柔、慢热、其实很在意",
+                    "who.look": "喜欢穿浅色毛衣，笑起来眼睛弯弯的",
+                    "id.photo": idPhoto
+                ],
+                tags: ["看海", "周末", "读书"],
+                summaries: [
+                    PersonaSummary(
+                        id: 1,
+                        text: "温柔细心，总是先关心你有没有好好吃饭。",
+                        diaryId: now - 26 * 3600 * 1000 + 202,
+                        diaryDate: now - 26 * 3600 * 1000,
+                        sourceText: "和朋友去看了海，风很大…"
+                    )
+                ]
+            ),
+            Persona(
+                id: 1002,
+                name: "阿澈",
+                fields: [
+                    "who.nickname": "阿澈",
+                    "who.birthday": "3月2日",
+                    "who.personality": "话不多，但很可靠"
+                ],
+                tags: ["周末", "看海"],
+                summaries: []
+            )
+        ]
+    }
+}

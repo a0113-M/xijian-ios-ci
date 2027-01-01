@@ -23,7 +23,13 @@ struct DiaryScreen: View {
                     onWrite: { route = .editor(nil) },
                     onOpen: { route = .detail($0) },
                     onEdit: { route = .editor($0) },
-                    onFavorites: { route = .favorites }
+                    onFavorites: { route = .favorites },
+                    onPersona: { route = .persona }
+                )
+            case .persona:
+                PersonaScreen(
+                    onBack: { route = .list },
+                    onOpenDiary: { route = .detail($0) }
                 )
             case .editor(let id):
                 DiaryEditorPage(
@@ -63,6 +69,8 @@ struct DiaryScreen: View {
                     }
                 case "diary-favorites":
                     route = .favorites
+                case "persona":
+                    route = .persona
                 default:
                     break
                 }
@@ -76,6 +84,7 @@ enum DiaryRoute: Equatable {
     case editor(Int64?)
     case detail(Int64)
     case favorites
+    case persona
 }
 
 // MARK: - 列表页
@@ -89,6 +98,7 @@ private struct DiaryListPage: View {
     let onOpen: (Int64) -> Void
     let onEdit: (Int64) -> Void
     let onFavorites: () -> Void
+    let onPersona: () -> Void
 
     @State private var categoryFilter = "all"
     @State private var search = ""
@@ -254,7 +264,7 @@ private struct DiaryListPage: View {
                 Spacer()
                 HStack(spacing: 0) {
                     headerIcon("ic_search") { searchOpen.toggle() }
-                    headerIcon("ic_person") { showToast("人物档案将在下一批移植") }
+                    headerIcon("ic_person") { onPersona() }
                     headerIcon("ic_star_border") { onFavorites() }
                 }
             }
