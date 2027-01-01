@@ -210,6 +210,9 @@ struct ChatSettingsScreen: View {
                 settings = settingsStore.read(contactId)
                 groupMemberIds = GroupStore.shared.members(of: contactId)
             }
+            if AppEnvironment.demoMode == "speed" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { showSpeedDialog = true }
+            }
         }
         .sheet(isPresented: $showSpeedDialog) {
             ReplySpeedSheet(minSec: settings.replyMinSec, maxSec: settings.replyMaxSec) { minSec, maxSec in

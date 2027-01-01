@@ -48,7 +48,7 @@ struct RootView: View {
                     onBack: {
                         openContactId = nil
                     },
-                    startWithSettings: AppEnvironment.demoMode == "settings",
+                    startWithSettings: AppEnvironment.demoMode == "settings" || AppEnvironment.demoMode == "speed",
                     startWithToolbar: AppEnvironment.demoMode == "toolbar"
                 )
                 .transition(.move(edge: .trailing))
@@ -80,11 +80,15 @@ struct RootView: View {
             }
         }
         .onAppear {
-            // 演示 / 截图：chat 进入与小汐的聊天页；sidebar 打开侧边栏；settings / toolbar 进入聊天并打开对应界面
+            // 演示 / 截图：chat 进入与小汐的聊天页；sidebar 打开侧边栏；settings / toolbar 进入聊天并打开对应界面；
+            // pat / stats / decision / ask 进入群聊并自动弹出对应弹窗；speed 进入设置并弹出回复速度。
             switch AppEnvironment.demoMode {
-            case "chat", "settings", "toolbar":
+            case "chat", "settings", "toolbar", "speed":
                 tab = 0
                 if openContactId == nil { openContactId = 1 }
+            case "pat", "stats", "decision", "ask":
+                tab = 0
+                if openContactId == nil { openContactId = 3 }
             case "sidebar":
                 tab = 0
                 drawerOpen = true

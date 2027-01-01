@@ -56,6 +56,18 @@ struct ChatScreen: View {
             store.openChat(contactId)
             if startWithSettings { showSettings = true }
             if startWithToolbar { toolbarOpen = true }
+            switch AppEnvironment.demoMode {
+            case "pat":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showPatPicker = true }
+            case "stats":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showStats = true }
+            case "decision":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showDecision = true }
+            case "ask":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showAsk = true }
+            default:
+                break
+            }
         }
         .onDisappear { store.closeChat(contactId) }
     }

@@ -69,8 +69,18 @@ jobs:
           shoot screenshot-05-chat-settings.png -demo settings
           # 底部 ＋ 工具栏
           shoot screenshot-06-toolbar.png -demo toolbar
+          # 拍一拍弹窗（群聊，含「拍谁」）
+          shoot screenshot-07-pat.png -demo pat
+          # 聊天统计弹窗（群聊，含成员发言条形图）
+          shoot screenshot-08-stats.png -demo stats
+          # 决策弹窗（群聊）
+          shoot screenshot-09-decision.png -demo decision
+          # 提问弹窗（群聊）
+          shoot screenshot-10-ask.png -demo ask
+          # 回复速度弹窗
+          shoot screenshot-11-reply-speed.png -demo speed
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-07-home-after-demo.png
+          shoot screenshot-12-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 
