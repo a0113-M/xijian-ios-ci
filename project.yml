@@ -1,0 +1,31 @@
+name: Xijian
+
+options:
+  bundleIdPrefix: com.wuyu
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Xijian:
+    type: application
+    platform: iOS
+    sources:
+      - path: Xijian
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wuyu.xijian
+        PRODUCT_NAME: Xijian
+        INFOPLIST_FILE: Supporting/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_PREVIEWS: YES
