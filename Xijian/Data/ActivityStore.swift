@@ -338,6 +338,10 @@ final class ActivityStore {
     private struct Rng {
         var state: Int32
 
+        init(seed: Int32) {
+            state = seed
+        }
+
         mutating func next() -> Double {
             state = state &+ Int32(bitPattern: 0x6D2B79F5)
             var t = state ^ Int32(bitPattern: UInt32(bitPattern: state) >> 15)
