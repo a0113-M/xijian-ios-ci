@@ -484,13 +484,13 @@ private struct DivineHomePage: View {
                 banner
                 Spacer().frame(height: 16)
                 HStack(spacing: 12) {
-                    DivineEntryCard(icon: "ic_auto_awesome", name: "抽牌占卜", desc: "塔罗 · 雷诺曼", onClick: onDraw)
-                    DivineEntryCard(icon: "ic_light_mode", name: "每日运势", desc: "今日一张指引", onClick: onDaily)
+                    DivineHomeEntryCard(icon: "ic_auto_awesome", name: "抽牌占卜", desc: "塔罗 · 雷诺曼", onClick: onDraw)
+                    DivineHomeEntryCard(icon: "ic_light_mode", name: "每日运势", desc: "今日一张指引", onClick: onDaily)
                 }
                 Spacer().frame(height: 12)
                 HStack(spacing: 12) {
-                    DivineEntryCard(icon: "ic_chat_bubble_outline", name: "占卜聊天", desc: "抽张牌说说话", onClick: onChat)
-                    DivineEntryCard(icon: "ic_history", name: "历史记录", desc: "回看抽过的牌", onClick: onHistory)
+                    DivineHomeEntryCard(icon: "ic_chat_bubble_outline", name: "占卜聊天", desc: "抽张牌说说话", onClick: onChat)
+                    DivineHomeEntryCard(icon: "ic_history", name: "历史记录", desc: "回看抽过的牌", onClick: onHistory)
                 }
                 Spacer().frame(height: 12)
                 Button(action: onCourse) {

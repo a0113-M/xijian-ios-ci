@@ -624,7 +624,7 @@ struct DivineActionPill: View {
     }
 }
 
-struct DivineEntryCard: View {
+struct DivineHomeEntryCard: View {
     @EnvironmentObject private var theme: ThemeStore
     let icon: String
     let name: String
