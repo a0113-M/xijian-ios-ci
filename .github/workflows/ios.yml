@@ -109,8 +109,24 @@ jobs:
           shoot screenshot-25-activity.png -demo activity
           # 活动字卡库
           shoot screenshot-26-activity-library.png -demo activity-library
+          # 记账主页
+          shoot screenshot-27-ledger.png -demo ledger
+          # 记账：记一笔面板
+          shoot screenshot-28-ledger-entry.png -demo ledger-entry
+          # 记账：预算页
+          shoot screenshot-29-ledger-budget.png -demo ledger-budget
+          # 记账：账本页
+          shoot screenshot-30-ledger-books.png -demo ledger-books
+          # 记账：商店
+          shoot screenshot-31-ledger-shop.png -demo ledger-shop
+          # 商店：购物车
+          shoot screenshot-32-ledger-shop-cart.png -demo ledger-shop-cart
+          # 商店：送出礼物
+          shoot screenshot-33-ledger-shop-gift.png -demo ledger-shop-gift
+          # 商店：送礼记录
+          shoot screenshot-34-ledger-shop-gifts.png -demo ledger-shop-gifts
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-27-home-after-demo.png
+          shoot screenshot-35-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 

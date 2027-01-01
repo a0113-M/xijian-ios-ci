@@ -112,6 +112,12 @@ struct RootView: View {
                 tab = 0
                 openContactId = nil
                 openModule = "活动"
+            case "ledger", "ledger-entry", "ledger-budget", "ledger-books",
+                 "ledger-shop", "ledger-shop-cart", "ledger-shop-gift", "ledger-shop-gifts",
+                 "ledger-shop-add", "ledger-shop-receive":
+                tab = 0
+                openContactId = nil
+                openModule = "记账"
             default:
                 break
             }
@@ -135,6 +141,8 @@ struct ModuleHostView: View {
             TodoScreen(contacts: ChatStore.shared.contacts, onBack: onClose)
         case "活动":
             ActivityScreen(onBack: onClose)
+        case "记账":
+            LedgerScreen(contacts: ChatStore.shared.contacts, onBack: onClose)
         default:
             ModulePlaceholderView(title: title, close: onClose)
         }

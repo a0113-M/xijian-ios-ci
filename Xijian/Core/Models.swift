@@ -277,3 +277,85 @@ struct Moment: Identifiable, Codable, Equatable {
     var isDiary: Bool = false
     var diaryId: Int64 = 0
 }
+
+// MARK: - 记账（对应 Android data/LedgerStore.kt）
+
+struct LedgerEntry: Identifiable, Codable, Equatable {
+    var id: String
+    var type: String = "expense"
+    var amount: Double = 0
+    var cat: String = "其他"
+    var note: String = ""
+    var ts: Int64 = 0
+    var date: String = ""
+    var bookId: String? = nil
+}
+
+struct LedgerBook: Identifiable, Codable, Equatable {
+    var id: String
+    var name: String
+    var balance: Double = 0
+    var includeTotal: Bool = true
+    var isContact: Bool = false
+    var contactName: String = ""
+}
+
+struct LedgerBudget: Codable, Equatable {
+    var monthly: Double = 0
+    var cats: [String: Double] = [:]
+    /// 分类预算的插入顺序（Android 的 LinkedHashMap 顺序）。
+    var catOrder: [String] = []
+
+    func orderedCats() -> [(name: String, amount: Double)] {
+        var result: [(String, Double)] = []
+        for key in catOrder {
+            if let value = cats[key] { result.append((key, value)) }
+        }
+        for key in cats.keys.sorted() where !catOrder.contains(key) {
+            result.append((key, cats[key] ?? 0))
+        }
+        return result
+    }
+}
+
+struct LedgerSummary: Equatable {
+    var expense: Double
+    var income: Double
+    var balance: Double
+    var entries: [LedgerEntry]
+}
+
+// MARK: - 商店（对应 Android data/ShopStore.kt）
+
+struct ShopGood: Identifiable, Codable, Equatable {
+    var id: String
+    var name: String
+    var price: Double = 0
+    var cat: String = "other"
+    var emoji: String = ""
+    var desc: String = ""
+}
+
+struct ShopCartLine: Codable, Equatable, Hashable {
+    var goodId: String
+    var qty: Int = 1
+}
+
+struct ShopGiftItem: Codable, Equatable, Hashable {
+    var name: String
+    var price: Double = 0
+    var qty: Int = 1
+}
+
+struct ShopGift: Identifiable, Codable, Equatable {
+    var id: String
+    var direction: String = "sent"
+    var toContact: String = ""
+    var fromContact: String = ""
+    var items: [ShopGiftItem] = []
+    var content: String = ""
+    var total: Double = 0
+    var note: String = ""
+    var pack: String = ""
+    var ts: Int64 = 0
+}

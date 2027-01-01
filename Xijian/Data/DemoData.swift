@@ -597,3 +597,139 @@ extension DemoData {
         ]
     }
 }
+
+// MARK: - 记账 / 商店演示数据（仅 -demo 时使用）
+
+extension DemoData {
+    struct LedgerSeed {
+        var books: [LedgerBook]
+        var entries: [LedgerEntry]
+        var budget: LedgerBudget
+    }
+
+    struct ShopSeed {
+        var goods: [ShopGood]
+        var cart: [ShopCartLine]
+        var gifts: [ShopGift]
+    }
+
+    static func buildLedger() -> LedgerSeed {
+        let cal = Calendar.current
+        let now = Date()
+
+        func thisMonth(_ offset: Int, _ hour: Int, _ minute: Int) -> (String, Int64) {
+            let todayDay = cal.component(.day, from: now)
+            let day = max(1, todayDay - offset)
+            var comps = cal.dateComponents([.year, .month], from: now)
+            comps.day = day
+            comps.hour = hour
+            comps.minute = minute
+            comps.second = 0
+            let d = cal.date(from: comps) ?? now
+            let c = cal.dateComponents([.year, .month, .day], from: d)
+            let date = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+            return (date, Int64(d.timeIntervalSince1970 * 1000))
+        }
+
+        func monthsAgo(_ months: Int, _ day: Int, _ hour: Int, _ minute: Int) -> (String, Int64) {
+            let base = cal.date(byAdding: .month, value: -months, to: now) ?? now
+            var comps = cal.dateComponents([.year, .month], from: base)
+            comps.day = min(day, cal.range(of: .day, in: .month, for: base)?.count ?? day)
+            comps.hour = hour
+            comps.minute = minute
+            comps.second = 0
+            let d = cal.date(from: comps) ?? base
+            let c = cal.dateComponents([.year, .month, .day], from: d)
+            let date = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+            return (date, Int64(d.timeIntervalSince1970 * 1000))
+        }
+
+        let books: [LedgerBook] = [
+            LedgerBook(id: "bk_demo_0", name: "微信", balance: 1280.50, includeTotal: true),
+            LedgerBook(id: "bk_demo_1", name: "支付宝", balance: 3450.00, includeTotal: true),
+            LedgerBook(id: "bk_demo_2", name: "银行卡", balance: 18600.00, includeTotal: true),
+            LedgerBook(id: "bk_demo_3", name: "零钱通", balance: 5200.00, includeTotal: true),
+            LedgerBook(id: "bk_demo_4", name: "余额宝", balance: 8800.00, includeTotal: true),
+            LedgerBook(id: "bk_demo_5", name: "恋爱基金", balance: 1314.00, includeTotal: false, isContact: true, contactName: "小汐")
+        ]
+
+        var entries: [LedgerEntry] = []
+        func add(_ type: String, _ amount: Double, _ cat: String, _ note: String, _ dateTs: (String, Int64), _ bookId: String) {
+            entries.append(LedgerEntry(
+                id: "lg_demo_\(entries.count)",
+                type: type,
+                amount: amount,
+                cat: cat,
+                note: note,
+                ts: dateTs.1,
+                date: dateTs.0,
+                bookId: bookId
+            ))
+        }
+        add("expense", 32.5, "餐饮", "午饭 · 番茄牛腩饭", thisMonth(0, 12, 20), "bk_demo_0")
+        add("expense", 6.0, "交通", "地铁通勤", thisMonth(0, 8, 40), "bk_demo_1")
+        add("expense", 18.0, "餐饮", "下午茶奶茶", thisMonth(0, 15, 10), "bk_demo_0")
+        add("expense", 199.0, "购物", "连衣裙定金", thisMonth(1, 20, 5), "bk_demo_1")
+        add("expense", 45.8, "日用", "洗衣液和纸巾", thisMonth(1, 19, 30), "bk_demo_1")
+        add("expense", 68.0, "餐饮", "和朋友吃火锅", thisMonth(1, 18, 45), "bk_demo_0")
+        add("expense", 88.0, "娱乐", "电影票 · 周末场", thisMonth(2, 20, 30), "bk_demo_0")
+        add("expense", 200.0, "红包", "给妈妈发红包", thisMonth(2, 10, 0), "bk_demo_0")
+        add("expense", 26.0, "餐饮", "早餐豆浆油条", thisMonth(3, 8, 15), "bk_demo_0")
+        add("income", 8500.0, "工资", "本月工资", thisMonth(3, 10, 0), "bk_demo_2")
+        add("expense", 1500.0, "居住", "房租", thisMonth(4, 9, 0), "bk_demo_2")
+        add("expense", 35.0, "医疗", "感冒药", thisMonth(4, 21, 0), "bk_demo_1")
+        add("income", 500.0, "奖金", "项目奖金", thisMonth(5, 11, 0), "bk_demo_2")
+        add("expense", 128.0, "餐饮", "周末聚餐", thisMonth(5, 19, 0), "bk_demo_0")
+        add("expense", 79.0, "日用", "洗发水", thisMonth(6, 22, 0), "bk_demo_1")
+        add("expense", 120.0, "餐饮", "", monthsAgo(1, 8, 12, 0), "bk_demo_0")
+        add("expense", 320.0, "购物", "", monthsAgo(1, 12, 16, 0), "bk_demo_1")
+        add("expense", 45.0, "交通", "", monthsAgo(1, 15, 8, 0), "bk_demo_1")
+        add("expense", 88.0, "娱乐", "", monthsAgo(1, 18, 20, 0), "bk_demo_0")
+        add("expense", 66.0, "日用", "", monthsAgo(1, 20, 19, 0), "bk_demo_1")
+        add("income", 8500.0, "工资", "", monthsAgo(1, 5, 10, 0), "bk_demo_2")
+        add("expense", 200.0, "餐饮", "", monthsAgo(2, 6, 12, 0), "bk_demo_0")
+        add("expense", 1500.0, "居住", "", monthsAgo(2, 4, 9, 0), "bk_demo_2")
+        add("income", 8500.0, "工资", "", monthsAgo(2, 5, 10, 0), "bk_demo_2")
+
+        let budget = LedgerBudget(
+            monthly: 4000,
+            cats: ["餐饮": 1200, "购物": 800, "交通": 400, "娱乐": 500, "日用": 300],
+            catOrder: ["餐饮", "购物", "交通", "娱乐", "日用"]
+        )
+        return LedgerSeed(books: books, entries: entries, budget: budget)
+    }
+
+    static func buildShop() -> ShopSeed {
+        let now = ChatStore.nowMs()
+        let goods = ShopStore.defaultGoods()
+        let cart: [ShopCartLine] = [
+            ShopCartLine(goodId: "gd_f1", qty: 2),
+            ShopCartLine(goodId: "gd_o1", qty: 1)
+        ]
+        let gifts: [ShopGift] = [
+            ShopGift(
+                id: "gd_demo_1",
+                direction: "sent",
+                toContact: "小汐",
+                items: [
+                    ShopGiftItem(name: "奶茶", price: 18.0, qty: 2),
+                    ShopGiftItem(name: "蛋糕", price: 188.0, qty: 1)
+                ],
+                total: 224.0,
+                note: "今天也要开开心心呀",
+                pack: "精美礼盒",
+                ts: now - 3600 * 1000
+            ),
+            ShopGift(
+                id: "gd_demo_2",
+                direction: "received",
+                fromContact: "阿澈",
+                content: "一束向日葵",
+                total: 99.0,
+                note: "看见向日葵就想起你",
+                ts: now - 26 * 3600 * 1000
+            )
+        ]
+        return ShopSeed(goods: goods, cart: cart, gifts: gifts)
+    }
+}
