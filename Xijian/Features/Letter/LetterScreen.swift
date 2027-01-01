@@ -1705,11 +1705,11 @@ private struct LetterStatsPage: View {
                     }
 
                     LetterStatsCard(title: "信件状态分布") {
-                        LetterStatusBar(label: "总收到", value: inbox, max: maxStatus, color: theme.palette.primary, track: theme.palette.soft)
-                        LetterStatusBar(label: "未读", value: unread, max: maxStatus, color: Color(hex: 0xFF8A80), track: theme.palette.soft)
-                        LetterStatusBar(label: "已读", value: read, max: maxStatus, color: Color(hex: 0xA8E6CF), track: theme.palette.soft)
-                        LetterStatusBar(label: "收藏", value: favorite, max: maxStatus, color: Color(hex: 0xF9C74F), track: theme.palette.soft)
-                        LetterStatusBar(label: "置顶", value: pinned, max: maxStatus, color: theme.palette.light, track: theme.palette.soft)
+                        LetterStatusBar(label: "总收到", value: inbox, maxValue: maxStatus, color: theme.palette.primary, track: theme.palette.soft)
+                        LetterStatusBar(label: "未读", value: unread, maxValue: maxStatus, color: Color(hex: 0xFF8A80), track: theme.palette.soft)
+                        LetterStatusBar(label: "已读", value: read, maxValue: maxStatus, color: Color(hex: 0xA8E6CF), track: theme.palette.soft)
+                        LetterStatusBar(label: "收藏", value: favorite, maxValue: maxStatus, color: Color(hex: 0xF9C74F), track: theme.palette.soft)
+                        LetterStatusBar(label: "置顶", value: pinned, maxValue: maxStatus, color: theme.palette.light, track: theme.palette.soft)
                     }
                 }
                 .padding(16)
@@ -1797,7 +1797,7 @@ private struct LetterStatusBar: View {
     @EnvironmentObject private var theme: ThemeStore
     let label: String
     let value: Int
-    let max: Int
+    let maxValue: Int
     let color: Color
     let track: Color
 
@@ -1807,7 +1807,7 @@ private struct LetterStatusBar: View {
                 .font(.system(size: 12))
                 .foregroundStyle(theme.palette.text)
                 .frame(width: 52, alignment: .leading)
-            LetterBar(fraction: CGFloat(value) / CGFloat(max(max, 1)), color: color, track: track)
+            LetterBar(fraction: CGFloat(value) / CGFloat(max(maxValue, 1)), color: color, track: track)
                 .padding(.horizontal, 0)
             Text("\(value)")
                 .font(.system(size: 11))
