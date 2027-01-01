@@ -448,6 +448,13 @@ struct DivinationScreen: View {
             target = "小汐"
             question = "TA 现在对我是什么感觉？"
             finishDraw(divinePerformDraw(mode: mode, spread: spread))
+        case "divine-cross":
+            route = .draw
+            mode = "tarot"
+            spreadId = "cross5"
+            target = "阿澈"
+            question = "最近我们的相处有什么要注意的？"
+            finishDraw(divinePerformDraw(mode: mode, spread: spread))
         case "divine-daily":
             route = .daily
         case "divine-history":
@@ -1765,11 +1772,12 @@ private struct DivineDeckScreen: View {
         ZStack {
             theme.palette.bg.ignoresSafeArea()
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 9) {
+                VStack(alignment: .leading, spacing: 9) {
                     headerSection
-                        .gridCellColumns(4)
-                    ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
-                        deckCardCell(index: index, card: card)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 9) {
+                        ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
+                            deckCardCell(index: index, card: card)
+                        }
                     }
                 }
                 .padding(.horizontal, 14)

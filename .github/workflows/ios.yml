@@ -145,8 +145,10 @@ jobs:
           shoot screenshot-44-divine-deck.png -demo divine-deck
           # 占卜：课程与书籍
           shoot screenshot-45-divine-course.png -demo divine-course
+          # 占卜：十字牌阵（格子牌阵）
+          shoot screenshot-46-divine-cross.png -demo divine-cross
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-46-home-after-demo.png
+          shoot screenshot-47-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 
