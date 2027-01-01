@@ -309,3 +309,90 @@ extension DemoData {
         return url.path
     }
 }
+// MARK: - 日记演示数据（仅 -demo 时使用）
+
+extension DemoData {
+    static func buildDiary() -> (entries: [DiaryEntry], categories: [String]) {
+        let now = ChatStore.nowMs()
+        let noodle = makeDemoImage(
+            colors: [UIColor(red: 1.00, green: 0.82, blue: 0.66, alpha: 1), UIColor(red: 1.00, green: 0.95, blue: 0.88, alpha: 1)],
+            emoji: "🍜",
+            name: "diary-noodle"
+        )
+        let rain = makeDemoImage(
+            colors: [UIColor(red: 0.62, green: 0.74, blue: 0.88, alpha: 1), UIColor(red: 0.90, green: 0.94, blue: 0.99, alpha: 1)],
+            emoji: "🌧️",
+            name: "diary-rain"
+        )
+        let sea = makeDemoImage(
+            colors: [UIColor(red: 0.55, green: 0.82, blue: 0.90, alpha: 1), UIColor(red: 0.88, green: 0.97, blue: 1.00, alpha: 1)],
+            emoji: "🌊",
+            name: "diary-sea"
+        )
+        let sunset = makeDemoImage(
+            colors: [UIColor(red: 1.00, green: 0.72, blue: 0.62, alpha: 1), UIColor(red: 1.00, green: 0.93, blue: 0.82, alpha: 1)],
+            emoji: "🌅",
+            name: "diary-sunset"
+        )
+        let music = makeDemoImage(
+            colors: [UIColor(red: 0.78, green: 0.72, blue: 0.94, alpha: 1), UIColor(red: 0.95, green: 0.93, blue: 1.00, alpha: 1)],
+            emoji: "🎧",
+            name: "diary-music"
+        )
+
+        let entries: [DiaryEntry] = [
+            DiaryEntry(
+                id: now - 2 * 3600 * 1000 + 101,
+                content: "今天把《被讨厌的勇气》又翻了一遍，还是很喜欢那句「自由就是被别人讨厌」。晚上煮了一碗番茄面，窗外下了点小雨。",
+                date: now - 2 * 3600 * 1000,
+                category: "生活",
+                visibility: "private",
+                tags: ["读书", "晚餐"],
+                images: [noodle, rain],
+                likes: 1,
+                liked: false,
+                favorite: false,
+                comments: [
+                    DiaryComment(
+                        author: "小汐",
+                        text: "我也喜欢这句！",
+                        date: now - 3600 * 1000,
+                        id: 1,
+                        likes: 1,
+                        likedByMe: true
+                    )
+                ]
+            ),
+            DiaryEntry(
+                id: now - 26 * 3600 * 1000 + 202,
+                content: "和朋友去看了海，风很大，头发被吹得乱七八糟，但是好开心。",
+                date: now - 26 * 3600 * 1000,
+                category: "心情",
+                visibility: "public",
+                tags: ["看海", "周末"],
+                images: [sea, sunset],
+                likes: 2,
+                liked: false,
+                favorite: true,
+                comments: [
+                    DiaryComment(author: "阿澈", text: "好羡慕！", date: now - 24 * 3600 * 1000, id: 2),
+                    DiaryComment(author: "小汐", text: "下次一起去呀", date: now - 23 * 3600 * 1000, id: 3, replyTo: "阿澈")
+                ]
+            ),
+            DiaryEntry(
+                id: now - 3 * 24 * 3600 * 1000 + 303,
+                content: "下雨天适合窝在沙发里听完一整张专辑。",
+                date: now - 3 * 24 * 3600 * 1000,
+                category: "生活",
+                visibility: "private",
+                tags: ["音乐"],
+                images: [music],
+                likes: 0,
+                liked: false,
+                favorite: true,
+                comments: []
+            )
+        ]
+        return (entries, ["生活", "心情", "读书"])
+    }
+}

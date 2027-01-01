@@ -116,6 +116,32 @@ struct TopBarState: Codable, Equatable {
 
 // MARK: - 朋友圈（对应 Android data/Models.kt 的 Moment / MomentComment）
 
+// MARK: - 日记（对应 Android data/DiaryStore.kt 的 DiaryEntry / DiaryComment）
+
+struct DiaryComment: Codable, Equatable, Hashable {
+    var author: String
+    var text: String
+    var date: Int64 = 0
+    var id: Int64 = 0
+    var likes: Int = 0
+    var likedByMe: Bool = false
+    var replyTo: String = ""
+}
+
+struct DiaryEntry: Identifiable, Codable, Equatable {
+    var id: Int64
+    var content: String
+    var date: Int64
+    var category: String = "生活"
+    var visibility: String = "private"
+    var tags: [String] = []
+    var images: [String] = []
+    var likes: Int = 0
+    var liked: Bool = false
+    var favorite: Bool = false
+    var comments: [DiaryComment] = []
+}
+
 struct MomentComment: Codable, Equatable, Hashable {
     var author: String
     var text: String

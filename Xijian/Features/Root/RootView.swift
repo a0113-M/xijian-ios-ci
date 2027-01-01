@@ -39,10 +39,8 @@ struct RootView: View {
             }
 
             if let module = openModule {
-                ModulePlaceholderView(title: module) {
-                    openModule = nil
-                }
-                .zIndex(1)
+                ModuleHostView(title: module, onClose: { openModule = nil })
+                    .zIndex(1)
             }
 
             if let contactId = openContactId {
@@ -98,9 +96,29 @@ struct RootView: View {
             case "moments", "moments-editor":
                 tab = 1
                 openContactId = nil
+            case "diary", "diary-editor", "diary-detail", "diary-favorites":
+                tab = 0
+                openContactId = nil
+                openModule = "日记"
             default:
                 break
             }
+        }
+    }
+}
+
+/// 侧边栏打开的模块宿主：已移植的模块走真实页面，其余先显示占位页。
+struct ModuleHostView: View {
+    @EnvironmentObject private var theme: ThemeStore
+    let title: String
+    let onClose: () -> Void
+
+    var body: some View {
+        switch title {
+        case "日记":
+            DiaryScreen(onBack: onClose)
+        default:
+            ModulePlaceholderView(title: title, close: onClose)
         }
     }
 }

@@ -161,6 +161,67 @@ final class MomentStore: ObservableObject {
         persist()
     }
 
+    // MARK: - 日记 → 朋友圈 同步（对应 Android DiaryMomentSync.kt）
+
+    func syncDiaryMoment(entry: DiaryEntry, profile: UserProfile) {
+        loadIfNeeded()
+        let diaryIndex = moments.firstIndex { $0.isDiary && $0.diaryId == entry.id }
+        let legacyIndex = diaryIndex == nil ? moments.firstIndex { !$0.isDiary && $0.id == entry.id } : nil
+        let index = diaryIndex ?? legacyIndex
+        if entry.visibility != "public" {
+            if let index {
+                moments.remove(at: index)
+                persist()
+            }
+            return
+        }
+        let existing = index.map { moments[$0] }
+        let momentId: Int64
+        if let existing {
+            momentId = existing.id
+        } else {
+            var candidate = entry.id
+            if moments.contains(where: { $0.id == candidate }) {
+                candidate = ChatStore.nowMs()
+                while moments.contains(where: { $0.id == candidate }) { candidate += 1 }
+            }
+            momentId = candidate
+        }
+        let myName = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = myName.isEmpty ? "我" : myName
+        let mood = Moment(
+            id: momentId,
+            name: name,
+            text: entry.content,
+            time: existing?.time ?? "刚刚",
+            avatar: profile.avatar.isEmpty ? "我" : profile.avatar,
+            likes: existing?.likes ?? entry.likes,
+            likedByMe: existing?.likedByMe ?? entry.liked,
+            comments: existing?.comments ?? entry.comments.map {
+                MomentComment(author: $0.author, text: $0.text, replyTo: $0.replyTo, createdAt: $0.date)
+            },
+            images: entry.images,
+            avatarImage: profile.avatarImage,
+            createdAt: existing?.createdAt ?? ChatStore.nowMs(),
+            likeNames: existing?.likeNames ?? [],
+            isDiary: true,
+            diaryId: entry.id
+        )
+        if let index {
+            moments[index] = mood
+        } else {
+            moments.insert(mood, at: 0)
+        }
+        persist()
+    }
+
+    func removeDiaryMoment(diaryId: Int64) {
+        loadIfNeeded()
+        let before = moments.count
+        moments.removeAll { ($0.isDiary && $0.diaryId == diaryId) || (!$0.isDiary && $0.id == diaryId) }
+        if moments.count != before { persist() }
+    }
+
     // MARK: - 发布后联系人陆续点赞 / 评论（含兜底）
 
     private struct ReactionResult: Sendable {

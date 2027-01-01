@@ -83,8 +83,14 @@ jobs:
           shoot screenshot-12-moments.png -demo moments
           # 发朋友圈编辑面板
           shoot screenshot-13-moments-editor.png -demo moments-editor
+          # 日记列表
+          shoot screenshot-14-diary.png -demo diary
+          # 写日记编辑页
+          shoot screenshot-15-diary-editor.png -demo diary-editor
+          # 日记详情（评论）
+          shoot screenshot-16-diary-detail.png -demo diary-detail
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-14-home-after-demo.png
+          shoot screenshot-17-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 

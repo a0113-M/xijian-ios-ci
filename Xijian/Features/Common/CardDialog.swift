@@ -184,6 +184,54 @@ struct ZoomableImageOverlay: View {
     }
 }
 
+/// 确认弹窗卡片（标题 + 说明 + 取消 / 确认），对应 Android 版 ConfirmDialog。
+struct ConfirmCardView: View {
+    @EnvironmentObject private var theme: ThemeStore
+    let title: String
+    let text: String
+    let confirmText: String
+    var danger: Bool = true
+    let onConfirm: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(theme.palette.text)
+            Spacer().frame(height: 8)
+            Text(text)
+                .font(.system(size: 13))
+                .foregroundStyle(theme.palette.muted)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer().frame(height: 16)
+            HStack(spacing: 10) {
+                Button(action: onDismiss) {
+                    Text("取消")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color(hex: 0x666666))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 40)
+                        .background(Color(hex: 0xF2F0F6), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                Button(action: onConfirm) {
+                    Text(confirmText)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 40)
+                        .background(danger ? Color(hex: 0xE05555) : theme.palette.primary, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 extension View {
     /// 以居中卡片弹窗的方式覆盖在当前页面上（替代 iOS 底部 sheet，以还原 Android 的 Dialog 样式）。
     func cardDialog<Content: View>(
