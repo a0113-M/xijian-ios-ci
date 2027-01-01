@@ -11,7 +11,7 @@ enum TodoDeadlines {
     }
 
     /// 列表里的简短截止时间：「今天 18:00」「明天 09:00」「1月2日 18:00」。
-    static func formatShort(_ ts: Int64, now: Int64 = ChatStore.nowMs()) -> String {
+    static func formatShort(_ ts: Int64, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) -> String {
         if ts <= 0 { return "不限时间" }
         let calendar = Calendar.current
         let date = Date(timeIntervalSince1970: Double(ts) / 1000)

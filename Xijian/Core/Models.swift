@@ -137,7 +137,7 @@ struct TodoItem: Identifiable, Codable, Equatable {
 
     var hasDeadline: Bool { deadlineAt > 0 }
 
-    func isOverdue(now: Int64 = ChatStore.nowMs()) -> Bool {
+    func isOverdue(now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) -> Bool {
         !done && deadlineAt > 0 && now > deadlineAt
     }
 
