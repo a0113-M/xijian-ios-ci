@@ -184,8 +184,7 @@ private struct ChatHeaderBar: View {
             ZStack {
                 HStack(spacing: 0) {
                     Button(action: onBack) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 19, weight: .regular))
+                        MaterialIcon(name: "ic_chevron_left", size: 22)
                             .foregroundStyle(Color(hex: 0x4C4658))
                             .frame(width: 40, height: 40)
                             .contentShape(Rectangle())
@@ -222,16 +221,14 @@ private struct ChatHeaderBar: View {
                 HStack(spacing: 0) {
                     Spacer()
                     Button(action: onSearch) {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 17))
+                        MaterialIcon(name: "ic_search", size: 20)
                             .foregroundStyle(Color(hex: 0x4C4658))
                             .frame(width: 40, height: 40)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     Button(action: onSettings) {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 18, weight: .semibold))
+                        MaterialIcon(name: "ic_more_horiz", size: 22)
                             .foregroundStyle(Color(hex: 0x4C4658))
                             .frame(width: 40, height: 40)
                             .contentShape(Rectangle())
@@ -313,8 +310,7 @@ private struct ChatInputBar: View {
                     QuotePreviewView(raw: quotedText, maxWidth: 320)
                     Spacer(minLength: 0)
                     Button(action: onClearQuote) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .semibold))
+                        MaterialIcon(name: "ic_close", size: 14)
                             .foregroundStyle(Color(hex: 0x888888))
                             .frame(width: 22, height: 22)
                     }
@@ -328,8 +324,7 @@ private struct ChatInputBar: View {
             }
             HStack(alignment: .bottom, spacing: 8) {
                 Button(action: onPlus) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 18, weight: .regular))
+                    MaterialIcon(name: "ic_add", size: 22)
                         .foregroundStyle(theme.palette.primary)
                         .frame(width: 36, height: 36)
                         .background(theme.palette.purpleMuted, in: Circle())
@@ -350,8 +345,7 @@ private struct ChatInputBar: View {
                     }
 
                 Button(action: onDrawCard) {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 17, weight: .medium))
+                    MaterialIcon(name: "ic_more_horiz", size: 22)
                         .foregroundStyle(Color(hex: 0x555555))
                         .frame(width: 36, height: 36)
                         .contentShape(Rectangle())

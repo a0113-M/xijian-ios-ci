@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// 侧边栏 / 发现 / 我的 里的模块入口。顺序与 Android 版 StandardMode.kt 的 sidebarEntries 一致。
+/// 侧边栏 / 发现 / 我的 里的模块入口。顺序与 Android 版 StandardMode.kt 的 sidebarEntries 一致，
+/// 图标使用 Android 同款 Material Icons（Outlined）矢量图（Assets 里的 ic_* 图片集）。
 struct ModuleEntry: Identifiable {
     let title: String
     let icon: String
@@ -9,26 +10,26 @@ struct ModuleEntry: Identifiable {
 
 enum AzikaModules {
     static let discover: [ModuleEntry] = [
-        ModuleEntry(title: "信件", icon: "envelope"),
-        ModuleEntry(title: "日记", icon: "book"),
-        ModuleEntry(title: "潮汐", icon: "drop"),
-        ModuleEntry(title: "字卡", icon: "square.stack.3d.up"),
-        ModuleEntry(title: "纸条", icon: "note.text"),
-        ModuleEntry(title: "一起", icon: "heart"),
-        ModuleEntry(title: "互动", icon: "hand.tap"),
-        ModuleEntry(title: "待办", icon: "checkmark.circle"),
-        ModuleEntry(title: "活动", icon: "calendar"),
-        ModuleEntry(title: "记账", icon: "yensign.circle"),
-        ModuleEntry(title: "占卜", icon: "sparkles"),
-        ModuleEntry(title: "秘密", icon: "lock")
+        ModuleEntry(title: "信件", icon: "ic_mail_outline"),
+        ModuleEntry(title: "日记", icon: "ic_menu_book"),
+        ModuleEntry(title: "潮汐", icon: "ic_water_drop"),
+        ModuleEntry(title: "字卡", icon: "ic_style"),
+        ModuleEntry(title: "纸条", icon: "ic_sticky_note_2"),
+        ModuleEntry(title: "一起", icon: "ic_favorite_border"),
+        ModuleEntry(title: "互动", icon: "ic_touch_app"),
+        ModuleEntry(title: "待办", icon: "ic_check_circle_outline"),
+        ModuleEntry(title: "活动", icon: "ic_event"),
+        ModuleEntry(title: "记账", icon: "ic_account_balance_wallet"),
+        ModuleEntry(title: "占卜", icon: "ic_auto_awesome"),
+        ModuleEntry(title: "秘密", icon: "ic_lock")
     ]
 
     /// 顺序与 Android 侧边栏 sidebarEntries 末尾四个一致：装扮 / 数据 / 会员 / 设置
     static let settings: [ModuleEntry] = [
-        ModuleEntry(title: "装扮", icon: "paintpalette"),
-        ModuleEntry(title: "数据", icon: "externaldrive"),
-        ModuleEntry(title: "会员", icon: "crown"),
-        ModuleEntry(title: "设置", icon: "gearshape")
+        ModuleEntry(title: "装扮", icon: "ic_palette"),
+        ModuleEntry(title: "数据", icon: "ic_storage"),
+        ModuleEntry(title: "会员", icon: "ic_crown"),
+        ModuleEntry(title: "设置", icon: "ic_settings")
     ]
 }
 
@@ -41,8 +42,7 @@ struct MomentsHomeView: View {
             ModuleHeader(title: "朋友圈", subtitle: "阶段 2 移植中")
             Spacer()
             VStack(spacing: 8) {
-                Image(systemName: "photo.on.rectangle.angled")
-                    .font(.system(size: 40))
+                MaterialIcon(name: "ic_palette", size: 40)
                     .foregroundStyle(theme.palette.purpleMuted)
                 Text("朋友圈将在阶段 2 实现")
                     .font(.system(size: 14))
@@ -55,6 +55,7 @@ struct MomentsHomeView: View {
 }
 
 /// 发现：信件 / 日记 / 潮汐 / 字卡 / 纸条 / 一起 / 互动 / 待办 / 活动 / 记账 / 占卜 / 秘密。
+/// （Android 标准模式里这些入口在侧边栏；这里保留网格视图，供后续的模式切换使用。）
 struct DiscoverHomeView: View {
     @EnvironmentObject private var theme: ThemeStore
     let onOpen: (String) -> Void
@@ -71,8 +72,7 @@ struct DiscoverHomeView: View {
                             onOpen(entry.title)
                         } label: {
                             VStack(spacing: 8) {
-                                Image(systemName: entry.icon)
-                                    .font(.system(size: 22))
+                                MaterialIcon(name: entry.icon, size: 22)
                                     .foregroundStyle(theme.palette.primary)
                                     .frame(width: 52, height: 52)
                                     .background(theme.palette.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -109,8 +109,7 @@ struct MeHomeView: View {
                             onOpen(entry.title)
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: entry.icon)
-                                    .font(.system(size: 17))
+                                MaterialIcon(name: entry.icon, size: 17)
                                     .foregroundStyle(theme.palette.primary)
                                     .frame(width: 36, height: 36)
                                     .background(theme.palette.soft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -118,8 +117,7 @@ struct MeHomeView: View {
                                     .font(.system(size: 15, weight: .medium))
                                     .foregroundStyle(theme.palette.text)
                                 Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 13, weight: .semibold))
+                                MaterialIcon(name: "ic_chevron_right", size: 16)
                                     .foregroundStyle(theme.palette.muted)
                             }
                             .padding(14)
@@ -155,8 +153,7 @@ struct ModulePlaceholderView: View {
 
                 HStack {
                     Button(action: close) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 18, weight: .semibold))
+                        MaterialIcon(name: "ic_chevron_left", size: 22)
                             .foregroundStyle(.white)
                             .frame(width: 40, height: 40)
                             .contentShape(Rectangle())
@@ -179,8 +176,7 @@ struct ModulePlaceholderView: View {
 
             Spacer()
             VStack(spacing: 8) {
-                Image(systemName: "hammer")
-                    .font(.system(size: 36))
+                MaterialIcon(name: "ic_construction", size: 36)
                     .foregroundStyle(theme.palette.purpleMuted)
                 Text("「\(title)」将在后续阶段移植")
                     .font(.system(size: 14))

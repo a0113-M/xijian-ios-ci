@@ -56,8 +56,7 @@ struct SidebarView: View {
                             onOpenModule(entry.title)
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: entry.icon)
-                                    .font(.system(size: 15))
+                                MaterialIcon(name: entry.icon, size: 17)
                                     .foregroundStyle(.white.opacity(0.9))
                                     .frame(width: 32, height: 32)
                                     .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -66,8 +65,7 @@ struct SidebarView: View {
                                     .foregroundStyle(.white.opacity(0.9))
                                     .lineLimit(1)
                                 Spacer(minLength: 0)
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
+                                MaterialIcon(name: "ic_chevron_right", size: 16)
                                     .foregroundStyle(.white.opacity(0.3))
                             }
                             .padding(.horizontal, 8)

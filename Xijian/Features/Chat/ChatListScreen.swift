@@ -172,8 +172,7 @@ struct ChatListScreen: View {
                 Button {
                     showAddMenu = true
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 17, weight: .medium))
+                    MaterialIcon(name: "ic_add", size: 20)
                         .foregroundStyle(Color(hex: 0x222222))
                         .frame(width: 36, height: 36)
                         .background(Color(hex: 0xF0F0F0), in: Circle())
@@ -188,8 +187,7 @@ struct ChatListScreen: View {
 
     private var searchField: some View {
         HStack(spacing: 0) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 14))
+            MaterialIcon(name: "ic_search", size: 17)
                 .foregroundStyle(theme.palette.muted)
             Spacer().frame(width: 7)
             if !searchMode {
@@ -216,10 +214,11 @@ struct ChatListScreen: View {
                     Button {
                         query = ""
                     } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 14))
+                        Text("×")
+                            .font(.system(size: 15))
                             .foregroundStyle(theme.palette.muted)
-                            .padding(.leading, 4)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
                     }
                     .buttonStyle(.plain)
                 }
@@ -419,14 +418,14 @@ private struct ContactRowView: View {
     private var actionButtons: some View {
         HStack(spacing: 0) {
             actionButton(
-                icon: "pin.fill",
+                icon: "ic_push_pin",
                 title: pinned ? "取消置顶" : "置顶",
                 background: pinned ? theme.palette.deep : Color(hex: 0xF0A030),
                 action: onTogglePin
             )
             if divineEntry == "swipe" {
                 actionButton(
-                    icon: "sparkles",
+                    icon: "ic_auto_awesome",
                     title: "占卜",
                     background: theme.palette.primary,
                     action: onOpenDivination
@@ -447,8 +446,7 @@ private struct ContactRowView: View {
     private func actionButton(icon: String, title: String, background: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 2) {
-                Image(systemName: icon)
-                    .font(.system(size: 14))
+                MaterialIcon(name: icon, size: 16)
                 Text(title)
                     .font(.system(size: 12, weight: .medium))
             }
@@ -474,8 +472,7 @@ private struct ContactRowView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
                     if pinned {
-                        Image(systemName: "pin.fill")
-                            .font(.system(size: 11))
+                        MaterialIcon(name: "ic_push_pin", size: 13)
                             .foregroundStyle(theme.palette.primary)
                         Spacer().frame(width: 4)
                     }
@@ -499,8 +496,7 @@ private struct ContactRowView: View {
             Spacer(minLength: 8)
             if divineEntry == "right" {
                 Button(action: onOpenDivination) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 15))
+                    MaterialIcon(name: "ic_auto_awesome", size: 17)
                         .foregroundStyle(theme.palette.primary)
                         .frame(width: 38, height: 28)
                         .background(theme.palette.soft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))

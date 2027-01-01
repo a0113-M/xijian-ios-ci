@@ -37,6 +37,20 @@ struct ContactAvatar: View {
     }
 }
 
+/// Material 图标：与 Android 版同一套 Material Icons（Outlined）矢量图，以模板方式渲染，可直接用 foregroundStyle 上色。
+struct MaterialIcon: View {
+    let name: String
+    var size: CGFloat = 20
+
+    var body: some View {
+        Image(name)
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+    }
+}
+
 /// 对应 Android 版 ChatScreen.kt 的 AvatarColumn：头像 + 下方时间。
 struct AvatarColumnView: View {
     @EnvironmentObject private var theme: ThemeStore
