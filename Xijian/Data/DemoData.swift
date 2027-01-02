@@ -794,4 +794,48 @@ extension DemoData {
 
         return records
     }
+
+    // MARK: - 互动演示统计 / 潮汐演示数据（仅 -demo 时使用）
+
+    struct InteractionDemoSeed {
+        var responses: [InteractionResponse]
+        var usage: [InteractionUsage]
+    }
+
+    static func buildInteractionDemo() -> InteractionDemoSeed {
+        let now = ChatStore.nowMs()
+        let hour: Int64 = 3600 * 1000
+        let usage: [InteractionUsage] = [
+            InteractionUsage(contactId: 1, contactName: "小汐", interactionId: "seed_sleep_1", title: "今晚早点休息吧", content: "别熬太晚啦，早点洗漱躺到床上，晚安。", kind: "reminder", count: 6, lastTimestamp: now - 2 * hour),
+            InteractionUsage(contactId: 1, contactName: "小汐", interactionId: "seed_choice_2", title: "想问问你", content: "今晚想吃什么？", kind: "choice", count: 4, lastTimestamp: now - 5 * hour),
+            InteractionUsage(contactId: 1, contactName: "小汐", interactionId: "seed_eat_4", title: "该吃午饭啦", content: "中午了，去吃顿好吃的午饭吧，别凑合。", kind: "reminder", count: 3, lastTimestamp: now - 26 * hour),
+            InteractionUsage(contactId: 1, contactName: "小汐", interactionId: "seed_fill_1", title: "想听听你的答案", content: "今天有什么让你开心的小事？", kind: "fill", count: 2, lastTimestamp: now - 30 * hour),
+            InteractionUsage(contactId: 2, contactName: "阿澈", interactionId: "seed_choice_1", title: "想问问你", content: "我今天有个聚会，帮我选一条领带", kind: "choice", count: 3, lastTimestamp: now - 4 * hour),
+            InteractionUsage(contactId: 2, contactName: "阿澈", interactionId: "seed_eat_1", title: "该吃早饭啦", content: "起来记得吃早餐，别空着肚子。", kind: "reminder", count: 2, lastTimestamp: now - 9 * hour),
+            InteractionUsage(contactId: 4, contactName: "林晚", interactionId: "seed_fill_3", title: "想听听你的答案", content: "此刻最想对我说的一句话是什么？", kind: "fill", count: 1, lastTimestamp: now - 50 * hour)
+        ]
+        let responses: [InteractionResponse] = [
+            InteractionResponse(interactionId: "seed_choice_2", contactId: 1, contactName: "小汐", kind: "choice", question: "今晚想吃什么？", answer: "火锅", timestamp: now - 4 * hour),
+            InteractionResponse(interactionId: "seed_fill_1", contactId: 1, contactName: "小汐", kind: "fill", question: "今天有什么让你开心的小事？", answer: "回家路上看到一只橘猫，蹲在花坛边晒太阳。", timestamp: now - 29 * hour),
+            InteractionResponse(interactionId: "seed_choice_1", contactId: 2, contactName: "阿澈", kind: "choice", question: "我今天有个聚会，帮我选一条领带", answer: "藏青", timestamp: now - 3 * hour)
+        ]
+        return InteractionDemoSeed(responses: responses, usage: usage)
+    }
+
+    static func buildTidePeriods() -> [TidePeriod] {
+        let today = TideDate.today()
+        return [
+            TidePeriod(id: 1, startDate: TideDate.format(TideDate.addDays(today, -58)), endDate: TideDate.format(TideDate.addDays(today, -54)), note: ""),
+            TidePeriod(id: 2, startDate: TideDate.format(TideDate.addDays(today, -30)), endDate: TideDate.format(TideDate.addDays(today, -26)), note: ""),
+            TidePeriod(id: 3, startDate: TideDate.format(TideDate.addDays(today, -2)), endDate: "", note: "")
+        ]
+    }
+
+    static func buildTideNotes() -> [String: String] {
+        let today = TideDate.today()
+        return [
+            TideDate.format(TideDate.addDays(today, -1)): "第一天，肚子有点不舒服，喝了红糖水早早就睡了。",
+            TideDate.format(TideDate.addDays(today, -12)): "心情不错，晚上去散了步。"
+        ]
+    }
 }

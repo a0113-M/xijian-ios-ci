@@ -432,3 +432,94 @@ struct DivineDeckInfo: Codable, Equatable, Identifiable {
     var id: String
     var name: String
 }
+
+// MARK: - 互动（对应 Android data/InteractionStore.kt）
+
+struct Interaction: Identifiable, Codable, Equatable {
+    var id: String
+    var kind: String = "choice"
+    var title: String = ""
+    var content: String = ""
+    var options: [String] = []
+    var startMinute: Int = -1
+    var endMinute: Int = -1
+    var enabled: Bool = true
+
+    func isInWindow(_ minuteOfDay: Int) -> Bool {
+        if !enabled { return false }
+        if startMinute < 0 || endMinute < 0 { return true }
+        if startMinute <= endMinute {
+            return minuteOfDay >= startMinute && minuteOfDay <= endMinute
+        }
+        return minuteOfDay >= startMinute || minuteOfDay <= endMinute
+    }
+
+    var timeWindowLabel: String {
+        if startMinute < 0 || endMinute < 0 { return "全天" }
+        return "\(formatInteractionMinute(startMinute)) - \(formatInteractionMinute(endMinute))"
+    }
+}
+
+struct InteractionResponse: Codable, Equatable {
+    var interactionId: String
+    var contactId: Int64
+    var contactName: String
+    var kind: String
+    var question: String
+    var answer: String
+    var timestamp: Int64 = 0
+}
+
+struct InteractionUsage: Codable, Equatable {
+    var contactId: Int64
+    var contactName: String
+    var interactionId: String
+    var title: String
+    var content: String
+    var kind: String
+    var count: Int
+    var lastTimestamp: Int64
+}
+
+func formatInteractionMinute(_ minute: Int) -> String {
+    if minute < 0 { return "--:--" }
+    let normalized = ((minute % 1440) + 1440) % 1440
+    return String(format: "%02d:%02d", normalized / 60, normalized % 60)
+}
+
+func parseInteractionMinute(_ text: String) -> Int? {
+    let clean = text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "：", with: ":")
+    if clean.isEmpty { return nil }
+    let parts = clean.split(separator: ":", omittingEmptySubsequences: false)
+    guard parts.count == 2, let hour = Int(parts[0]), let minute = Int(parts[1]) else { return nil }
+    guard (0...23).contains(hour), (0...59).contains(minute) else { return nil }
+    return hour * 60 + minute
+}
+
+// MARK: - 潮汐（对应 Android data/TideStore.kt）
+
+struct TidePeriod: Identifiable, Codable, Equatable {
+    var id: Int64
+    var startDate: String
+    var endDate: String = ""
+    var note: String = ""
+}
+
+struct TideSettings: Codable, Equatable {
+    var cycleLength: Int = 28
+    var periodLength: Int = 5
+}
+
+struct TidePrediction: Equatable {
+    var cycleLength: Int
+    var periodLength: Int
+    var anchorStart: Date?
+    var nextPeriodStart: Date?
+    var nextPeriodEnd: Date?
+    var ovulationDate: Date?
+    var fertileStart: Date?
+    var fertileEnd: Date?
+    var currentPeriodDay: Int?
+    var predictedPeriodDay: Int?
+    var daysUntilNext: Int?
+}

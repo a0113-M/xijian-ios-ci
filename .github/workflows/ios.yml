@@ -147,8 +147,18 @@ jobs:
           shoot screenshot-45-divine-course.png -demo divine-course
           # 占卜：十字牌阵（格子牌阵）
           shoot screenshot-46-divine-cross.png -demo divine-cross
+          # 互动：互动库
+          shoot screenshot-47-interaction.png -demo interaction
+          # 互动：制作互动弹窗
+          shoot screenshot-48-interaction-editor.png -demo interaction-editor
+          # 互动：互动统计
+          shoot screenshot-49-interaction-stats.png -demo interaction-stats
+          # 潮汐：经期日历
+          shoot screenshot-50-tide.png -demo tide
+          # 潮汐：当天备注弹窗
+          shoot screenshot-51-tide-note.png -demo tide-note
           # 再启动一次，确认演示数据不会落盘
-          shoot screenshot-47-home-after-demo.png
+          shoot screenshot-52-home-after-demo.png
 
           ditto -c -k --keepParent "$APP" Xijian-simulator.zip
 

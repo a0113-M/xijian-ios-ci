@@ -123,6 +123,14 @@ struct RootView: View {
                 tab = 0
                 openContactId = nil
                 openModule = "占卜"
+            case "interaction", "interaction-stats", "interaction-editor", "interaction-edit", "interaction-search":
+                tab = 0
+                openContactId = nil
+                openModule = "互动"
+            case "tide", "tide-note":
+                tab = 0
+                openContactId = nil
+                openModule = "潮汐"
             default:
                 break
             }
@@ -150,6 +158,10 @@ struct ModuleHostView: View {
             LedgerScreen(contacts: ChatStore.shared.contacts, onBack: onClose)
         case "占卜":
             DivinationScreen(contacts: ChatStore.shared.contacts, onBack: onClose)
+        case "互动":
+            InteractionScreen(onBack: onClose)
+        case "潮汐":
+            TideScreen(onBack: onClose)
         default:
             ModulePlaceholderView(title: title, close: onClose)
         }
