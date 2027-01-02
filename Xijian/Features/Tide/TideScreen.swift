@@ -857,6 +857,11 @@ private struct TideRecordsSectionView: View {
     let periods: [TidePeriod]
     let periodLength: Int
 
+    private func effectiveDays(start: Date?, end: Date?) -> Int {
+        guard let start, let end else { return 0 }
+        return max(TideDate.daysBetween(start, end) + 1, 1)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 4) {
@@ -886,12 +891,7 @@ private struct TideRecordsSectionView: View {
                     let start = TideDate.parse(period.startDate)
                     let end = TideDate.parse(period.endDate)
                     let effectiveEnd = end ?? start.map { TideDate.addDays($0, max(periodLength, 1) - 1) }
-                    let days: Int
-                    if let start, let effectiveEnd {
-                        days = max(TideDate.daysBetween(start, effectiveEnd) + 1, 1)
-                    } else {
-                        days = 0
-                    }
+                    let days = effectiveDays(start: start, end: effectiveEnd)
                     HStack(spacing: 0) {
                         ZStack {
                             Circle().fill(tideRoseSoft)
