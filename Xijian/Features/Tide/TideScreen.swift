@@ -754,57 +754,41 @@ private struct TideDayCellView: View {
     let onClick: () -> Void
     let onLongClick: () -> Void
 
-    var body: some View {
-        let background: Color
-        if actual {
-            background = tideRose
-        } else if predicted {
-            background = tideRoseSoft
-        } else if ovulation {
-            background = tideBlueSoft
-        } else if fertile {
-            background = tideMintSoft
-        } else {
-            background = Color.clear
-        }
-        let textColor: Color
-        if actual {
-            textColor = .white
-        } else if predicted {
-            textColor = tideRoseDeep
-        } else if ovulation {
-            textColor = tideBlue
-        } else if fertile {
-            textColor = tideMint
-        } else if isToday {
-            textColor = tideRoseDeep
-        } else {
-            textColor = theme.palette.text
-        }
-        let selectedColor = Color(hex: 0x8E7CC3)
-        let borderColor: Color
-        let borderWidth: CGFloat
-        if selected {
-            borderColor = selectedColor
-            borderWidth = 1.6
-        } else if isToday && actual {
-            borderColor = .white
-            borderWidth = 1.5
-        } else if isToday {
-            borderColor = tideRoseDeep
-            borderWidth = 1.5
-        } else if predicted {
-            borderColor = tideRose.opacity(0.55)
-            borderWidth = 1
-        } else if ovulation {
-            borderColor = tideBlue.opacity(0.55)
-            borderWidth = 1
-        } else {
-            borderColor = .clear
-            borderWidth = 0
-        }
-        let day = Calendar.current.component(.day, from: date)
+    private var background: Color {
+        if actual { return tideRose }
+        if predicted { return tideRoseSoft }
+        if ovulation { return tideBlueSoft }
+        if fertile { return tideMintSoft }
+        return Color.clear
+    }
 
+    private var textColor: Color {
+        if actual { return .white }
+        if predicted { return tideRoseDeep }
+        if ovulation { return tideBlue }
+        if fertile { return tideMint }
+        if isToday { return tideRoseDeep }
+        return theme.palette.text
+    }
+
+    private var borderColor: Color {
+        if selected { return Color(hex: 0x8E7CC3) }
+        if isToday && actual { return .white }
+        if isToday { return tideRoseDeep }
+        if predicted { return tideRose.opacity(0.55) }
+        if ovulation { return tideBlue.opacity(0.55) }
+        return .clear
+    }
+
+    private var borderWidth: CGFloat {
+        if selected { return 1.6 }
+        if isToday { return 1.5 }
+        if predicted || ovulation { return 1 }
+        return 0
+    }
+
+    var body: some View {
+        let day = Calendar.current.component(.day, from: date)
         ZStack {
             Color.clear
             VStack(spacing: 0) {
